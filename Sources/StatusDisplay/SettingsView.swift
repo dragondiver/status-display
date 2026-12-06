@@ -60,7 +60,7 @@ struct SettingsView: View {
                     }
                 }
                 HStack {
-                    TextField("z. B. ghe.firma.de", text: $newHost)
+                    TextField("Neuer Host", text: $newHost, prompt: Text(verbatim: "z. B. ghe.firma.de"))
                     Button("Hinzufügen") {
                         if let h = AppSettings.normalizedHost(newHost) {
                             model.settings.addHost(h)
@@ -68,7 +68,7 @@ struct SettingsView: View {
                         newHost = ""
                     }
                 }
-                TextField("Pfad zu gh (leer = automatisch)", text: $ghPathText)
+                TextField("Pfad zu gh", text: $ghPathText, prompt: Text("leer = automatisch"))
                     .onSubmit { model.settings.ghPath = ghPathText }
                     .onDisappear { model.settings.ghPath = ghPathText }
             }
@@ -101,14 +101,18 @@ struct SettingsView: View {
                     }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var statusTab: some View {
         Form {
             ForEach($presets) { $preset in
                 HStack {
-                    TextField("Name", text: $preset.name)
-                    TextField("#RRGGBB", text: $preset.colorHex).frame(width: 100)
+                    TextField("Name", text: $preset.name).labelsHidden()
+                    TextField("Farbe", text: $preset.colorHex, prompt: Text(verbatim: "#RRGGBB"))
+                        .labelsHidden()
+                        .font(.system(.body, design: .monospaced))
+                        .frame(width: 110)
                     Circle().fill(Color(cgColor: preset.color.cgColor)).frame(width: 16, height: 16)
                     Button("Löschen") { presets.removeAll { $0.id == preset.id } }
                         .disabled(presets.count <= 1 || preset.id == StatusPreset.availableID)
@@ -122,6 +126,7 @@ struct SettingsView: View {
                 Button("Übernehmen") { model.updatePresets(presets) }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var agentsTab: some View {
@@ -170,7 +175,7 @@ struct SettingsView: View {
                 .onChange(of: repoHost) { _, _ in loadCachedRepos() }
                 Spacer()
                 if let repoCatalogFetchedAt {
-                    Text("Stand \(repoCatalogFetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                    Text("Stand \(repoCatalogFetchedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "de_DE"))))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Button(repoLoading ? "Lädt …" : "Repos neu laden") { Task { await reloadRepos() } }
@@ -343,8 +348,13 @@ struct SettingsView: View {
                     NSPasteboard.general.setString(text, forType: .string)
                 }
             }
-            Text(text).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
-                .padding(6).background(Color.secondary.opacity(0.1))
+            ScrollView(.horizontal) {
+                Text(text).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.secondary.opacity(0.1))
         }
     }
 
@@ -375,8 +385,10 @@ struct SettingsView: View {
                 }
             }
             Section("Server hinzufügen") {
-                TextField("domain.atlassian.net", text: $newJiraDomain).autocorrectionDisabled()
-                TextField("vorname.nachname@firma.de", text: $newJiraEmail).autocorrectionDisabled()
+                TextField("Domain", text: $newJiraDomain, prompt: Text(verbatim: "domain.atlassian.net"))
+                    .autocorrectionDisabled()
+                TextField("E-Mail", text: $newJiraEmail, prompt: Text(verbatim: "vorname.nachname@firma.de"))
+                    .autocorrectionDisabled()
                 SecureField("API-Token", text: $newJiraToken)
                 Button("Hinzufügen") {
                     let domain = JiraService.normalizedDomain(newJiraDomain)
@@ -396,5 +408,6 @@ struct SettingsView: View {
                      destination: URL(string: "https://id.atlassian.com/manage-profile/security/api-tokens")!)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
