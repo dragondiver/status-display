@@ -31,9 +31,10 @@ Die App ist ad-hoc signiert. Auf einem anderen Mac einmal per Rechtsklick →
 ## Dashboard
 
 Menü → „Dashboard öffnen“: Fenster mit drei Spalten (Seitenleiste, Liste, Details). Die Seitenleiste
-hat vier Bereiche – Wartet auf dich, Code-Owner-Reviews, Deine PRs, Schon freigegeben –, darunter
-die Repos und eine Zeile je Agent. Tastatur: ⌘R aktualisieren, ⌘1–⌘4 Bereiche,
-Enter/Doppelklick öffnet den PR. Solange Dashboard- oder Board-Fenster offen ist, zeigt die App ein Dock-Symbol. Designgrundlage: `PRODUCT.md` und
+hat vier Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs, Schon freigegeben. Darunter
+stehen die Repos und im Abschnitt „Agenten“ eine Zeile je Agent. Tastatur: ⌘R aktualisieren,
+⌘1–⌘4 Bereiche, Enter/Doppelklick öffnet den PR. Solange Dashboard- oder Board-Fenster offen ist,
+zeigt die App ein Dock-Symbol. Designgrundlage: `PRODUCT.md` und
 `docs/design/dashboard-prototypen.html` (Entwurf B).
 
 ## Schnittstelle
