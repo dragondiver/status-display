@@ -7,6 +7,7 @@
 <meta name="description" content="Status-Display: Eine Menüleisten-App für macOS zeigt Status, Agenten und PRs auf einem 9,2-Zoll-Streifen (AJAZZ AKP02). Status-Display: A macOS menu bar app shows status, agents and PRs on a 9.2-inch strip (AJAZZ AKP02).">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="stil.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="sprache.js"></script>
 <noscript><style>:root [lang="en"] { display: none; }</style></noscript>
 </head>
@@ -46,7 +47,6 @@
 </dl>
 </div>
 <div class="z-stand">
-<span class="entwurf"><span lang="de">Entwurf</span><span lang="en">Draft</span></span>
 <p lang="de">Stand: 6. Dezember 2026</p>
 <p lang="en">As of: 6 December 2026</p>
 </div>
@@ -241,9 +241,10 @@
 <p lang="en">The protocol of the display comes from the project <a href="https://github.com/deonspengler/akp02">deonspengler/akp02</a> (version 2.0.0, MPL-2.0). From this project, the repo has only the file <code>AKP02Protocol.swift</code>, ported to Swift.</p>
 <p lang="de">Der Vorgänger war eine Firmware für einen ESP32 mit OLED-Anzeige und einem Taster. Seit dem 27. September 2026 ersetzt die Mac-App ihn. Die Firmware liegt im Ordner <code>legacy-esp32/</code>.</p>
 <p lang="en">The predecessor was firmware for an ESP32 with an OLED screen and a button. Since 27 September 2026, the Mac app replaces it. The firmware is in the folder <code>legacy-esp32/</code>.</p>
-<div class="platzhalter" role="img" data-aria-de="Platzhalter: weitere Fotos vom Display folgen" data-aria-en="Placeholder: more photos of the display follow" aria-label="Platzhalter: weitere Fotos vom Display folgen">
-<div><b><span lang="de">Bild folgt</span><span lang="en">Picture follows</span></b><span><span lang="de">Hier kommen weitere Fotos vom Display auf dem Schreibtisch hin, zum Beispiel im Betrieb neben dem Monitor.</span><span lang="en">More photos of the display on the desk go here, for example in use next to the monitor.</span></span></div>
-</div>
+<figure class="foto">
+<img src="bilder/akp02-betrieb-1600.webp" srcset="bilder/akp02-betrieb-800.webp 800w, bilder/akp02-betrieb-1600.webp 1600w" sizes="(min-width: 66rem) 62rem, 100vw" width="1600" height="880" loading="lazy" alt="Das Display im Ständer unter einem iMac. Links die blaue Statuszone „In Meeting“ mit der Uhr 14:57, in der Mitte die Agenten Development und mise-en-place, rechts die PR-Tabelle mit fünf Repos." data-alt-de="Das Display im Ständer unter einem iMac. Links die blaue Statuszone „In Meeting“ mit der Uhr 14:57, in der Mitte die Agenten Development und mise-en-place, rechts die PR-Tabelle mit fünf Repos." data-alt-en="The display in its stand below an iMac. On the left, the blue status zone “In Meeting” with the clock 14:57, in the middle the agents Development and mise-en-place, on the right the PR table with five repos.">
+<figcaption><span lang="de">Das Display im Betrieb. Der Agent Development wartet auf eine Antwort.</span><span lang="en">The display in use. The agent Development waits for an answer.</span></figcaption>
+</figure>
 </section>
 
 <section id="repo">
@@ -262,8 +263,8 @@ scripts/build.sh</code></pre>
 
 </main>
 <footer class="fuss">
-<p lang="de">Entwurf, Stand 6. Dezember 2026. Die Schriften Barlow Condensed, Atkinson Hyperlegible Next und IBM Plex Mono liegen auf dieser Seite und stehen unter der SIL Open Font License.</p>
-<p lang="en">Draft, as of 6 December 2026. The fonts Barlow Condensed, Atkinson Hyperlegible Next and IBM Plex Mono are on this page and are under the SIL Open Font License.</p>
+<p lang="de">Stand: 6. Dezember 2026. Die Schriften Barlow Condensed, Atkinson Hyperlegible Next und IBM Plex Mono liegen auf dieser Seite und stehen unter der SIL Open Font License.</p>
+<p lang="en">As of: 6 December 2026. The fonts Barlow Condensed, Atkinson Hyperlegible Next and IBM Plex Mono are on this page and are under the SIL Open Font License.</p>
 </footer>
 </body>
 </html>

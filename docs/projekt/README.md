@@ -2,7 +2,7 @@
 
 Statische Seite (`index.html`, `stil.css`, `sprache.js`), zweisprachig DE/EN. Schriften liegen in
 `schriften/` (OFL), Bilder in `bilder/`. `docs/.nojekyll` verhindert, dass Jekyll `docs/superpowers`
-verarbeitet. Die Seite trägt das Etikett „Entwurf“.
+verarbeitet.
 
 ## Ansehen
 
@@ -25,5 +25,4 @@ Aus dem Repo-Wurzelverzeichnis, mit einem temporären Ausgabeordner:
 Die Beispieldaten stehen in `sampleState` in `Sources/StatusDisplay/CLI.swift`. Die Bilder zeigen
 die deutsche Oberfläche. `akp02-schreibtisch-800.webp` und `-1600.webp` sind das Foto des Geräts,
 zugeschnitten, ohne Metadaten. `bilder/dashboard.webp` ist ein Bildschirmfoto von Florian
-(06.12.2026), ohne Metadaten, kein CLI-Ergebnis, und lässt sich nicht mit dem Skript neu erzeugen. Offen: weitere
-Fotos vom Display (markierter Platzhalter in `index.html`).
+(06.12.2026), ohne Metadaten, kein CLI-Ergebnis, und lässt sich nicht mit dem Skript neu erzeugen. `akp02-betrieb-800.webp` und `-1600.webp` sind ein Foto des Displays im Betrieb, zugeschnitten, ohne Metadaten. `favicon.svg` ist von Hand gezeichnet.
