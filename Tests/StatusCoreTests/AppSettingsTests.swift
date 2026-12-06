@@ -2,11 +2,15 @@ import XCTest
 @testable import StatusCore
 
 final class AppSettingsTests: XCTestCase {
-    /// Legt eine eigene Suite an und entfernt sie am Ende des Tests wieder.
-    private func makeDefaults(_ prefix: String = "AppSettingsTests") -> UserDefaults {
-        let name = "\(prefix)-\(UUID().uuidString)"
-        let d = UserDefaults(suiteName: name)!
-        addTeardownBlock { d.removePersistentDomain(forName: name) }
+    /// Feste Suite pro Test (Name aus Klasse und Methode), vorher und nachher geleert.
+    /// `removePersistentDomain` löscht die plist nicht, daher kein UUID-Name:
+    /// So bleibt die Zahl der Dateien in ~/Library/Preferences begrenzt (#69).
+    private func makeDefaults() -> UserDefaults {
+        let suffix = name.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-") }
+        let suite = "status-display-tests.\(suffix)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        addTeardownBlock { d.removePersistentDomain(forName: suite) }
         return d
     }
 
@@ -192,7 +196,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testJiraServersRoundTrip() {
-        let d = makeDefaults("AppSettingsTests-Jira")
+        let d = makeDefaults()
         var s = AppSettings()
         s.jiraServers = [
             JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "tok1"),

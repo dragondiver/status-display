@@ -7,8 +7,11 @@ final class StatusStoreTests: XCTestCase {
     private let time = ManualTime()
 
     override func setUp() {
-        suiteName = "StatusStoreTests-\(UUID().uuidString)"
+        // Fester Name pro Test: removePersistentDomain löscht die plist nicht (#69).
+        let suffix = name.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-") }
+        suiteName = "status-display-tests.\(suffix)"
         defaults = UserDefaults(suiteName: suiteName)!
+        defaults.removePersistentDomain(forName: suiteName)
     }
 
     override func tearDown() {
