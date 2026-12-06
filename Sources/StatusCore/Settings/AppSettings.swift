@@ -75,12 +75,46 @@ public struct AppSettings: Codable, Equatable {
 
     private static let key = "settings"
 
-    public static func load(from defaults: UserDefaults = .standard) -> AppSettings {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(AppSettings.self, from: $0) } ?? AppSettings()
+    /// Lädt die Einstellungen und füllt die Jira-Tokens aus `tokenStore`. Enthält das gespeicherte
+    /// JSON noch ein Token (altes Format), wandert es in den Schlüsselbund und die UserDefaults
+    /// werden ohne Token neu geschrieben (status-display#65). Scheitert das Schreiben, bleibt das
+    /// Token in den UserDefaults, damit es nicht verloren geht.
+    public static func load(from defaults: UserDefaults = .standard,
+                            tokenStore: JiraTokenStore = KeychainJiraTokenStore()) -> AppSettings {
+        guard var settings = defaults.data(forKey: key)
+            .flatMap({ try? JSONDecoder().decode(AppSettings.self, from: $0) }) else { return AppSettings() }
+        var migrate = false
+        for i in settings.jiraServers.indices {
+            if settings.jiraServers[i].token.isEmpty {
+                // Nicht lesbar (z. B. Zugriff verweigert): Token bleibt leer, der Abruf scheitert.
+                settings.jiraServers[i].token = tokenStore.token(for: settings.jiraServers[i].domain) ?? ""
+            } else {
+                migrate = true
+            }
+        }
+        if migrate { settings.save(to: defaults, tokenStore: tokenStore) }
+        return settings
     }
 
-    public func save(to defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(self), forKey: Self.key)
+    /// Schreibt die Einstellungen ohne Jira-Tokens in die UserDefaults. Die Tokens gehen in
+    /// `tokenStore`, aber nur, wenn sich der Wert geändert hat; Einträge entfernter Server werden
+    /// gelöscht. Ein leeres Token wird nie geschrieben (es gilt als „nicht lesbar“).
+    public func save(to defaults: UserDefaults = .standard,
+                     tokenStore: JiraTokenStore = KeychainJiraTokenStore()) {
+        var failed = Set<String>()
+        for server in jiraServers where !server.token.isEmpty {
+            guard tokenStore.token(for: server.domain) != server.token else { continue }
+            do { try tokenStore.setToken(server.token, for: server.domain) } catch { failed.insert(server.domain) }
+        }
+        let current = Set(jiraServers.map(\.domain))
+        if let old = defaults.data(forKey: Self.key).flatMap({ try? JSONDecoder().decode(AppSettings.self, from: $0) }) {
+            for server in old.jiraServers where !current.contains(server.domain) {
+                tokenStore.deleteToken(for: server.domain)
+            }
+        }
+        let encoder = JSONEncoder()
+        encoder.userInfo[JiraServer.includeTokenKey] = failed
+        defaults.set(try? encoder.encode(self), forKey: Self.key)
     }
 
     /// Fügt `host` zu `hosts` hinzu (falls noch nicht vorhanden) und setzt seinen Standard:
