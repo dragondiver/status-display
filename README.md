@@ -2,6 +2,8 @@
 
 Projektseite (Deutsch und Englisch): <https://dragondiver.github.io/status-display/projekt/>
 
+Beiträge zum Projekt im Blog: <https://fhuber.com/#p-status-display> (Deutsch), <https://fhuber.com/en/#p-status-display> (English).
+
 Menüleisten-App für macOS, die auf dem AJAZZ AKP02 (9,2″, 1920×462) den
 eigenen Arbeitsstatus, laufende Agenten und PRs zeigt.
 
