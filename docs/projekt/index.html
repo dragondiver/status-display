@@ -142,7 +142,7 @@
 <path d="M690 170 L740 262" class="l"/>
 </svg>
 </div>
-<p class="klein" style="margin-top:.6rem"><span lang="de">Der Befehl <code>StatusDisplay hook</code> sendet nur an die Adresse 127.0.0.1. Der Server der App hört nur auf dieser Adresse.</span><span lang="en">The command <code>StatusDisplay hook</code> sends only to the address 127.0.0.1. The server of the app listens only on this address.</span></p>
+<p class="klein" style="margin-top:.6rem"><span lang="de">Der Befehl <code>StatusDisplay hook</code> sendet nur an die Adresse 127.0.0.1. Der Server der App nimmt nur Verbindungen über 127.0.0.1 an.</span><span lang="en">The command <code>StatusDisplay hook</code> sends only to the address 127.0.0.1. The server of the app accepts connections only through 127.0.0.1.</span></p>
 </div>
 <h3><span lang="de">Hook-Einträge</span><span lang="en">Hook entries</span></h3>
 <p lang="de">Die Hook-Einträge in <code>~/.claude/settings.json</code> und <code>~/.codex/hooks.json</code> starten ein kleines Skript unter <code>~/Library/Application Support/status-display/hook</code>. Das Skript ist der feste Einstieg. Es startet <code>StatusDisplay hook claude-code</code> oder <code>StatusDisplay hook codex</code>.</p>
@@ -157,7 +157,7 @@
 <h3><span lang="de">Zustände</span><span lang="en">States</span></h3>
 <div class="tafel">
 <table>
-<thead><tr><th><span lang="de">Zustand</span><span lang="en">State</span></th><th><span lang="de">Anzeige</span><span lang="en">Display</span></th><th><span lang="de">Hook-Ereignis</span><span lang="en">Hook event</span></th></tr></thead>
+<thead><tr><th><span lang="de">Zustand</span><span lang="en">State</span></th><th><span lang="de">Anzeige</span><span lang="en">Shown as</span></th><th><span lang="de">Hook-Ereignis</span><span lang="en">Hook event</span></th></tr></thead>
 <tbody>
 <tr><td><span class="pkt c-gruen"></span><code>running</code></td><td><span class="t-gruen"><span lang="de">läuft</span><span lang="en">“läuft” (running)</span></span></td><td>SessionStart, UserPromptSubmit, PostToolUse</td></tr>
 <tr><td><span class="pkt c-orange"></span><code>waiting</code></td><td><span class="t-orange"><span lang="de">wartet 1:05 h</span><span lang="en">“wartet 1:05 h” (waiting)</span></span></td><td>Notification, <span lang="de">bei Codex</span><span lang="en">for Codex:</span> PermissionRequest</td></tr>
@@ -166,10 +166,10 @@
 <tr><td><code>ended</code></td><td><span lang="de">Eintrag verschwindet</span><span lang="en">the entry disappears</span></td><td>SessionEnd</td></tr>
 </tbody></table>
 </div>
-<p lang="de">Der Zustand <code>error</code> kommt nur von einem Client, der ihn selbst meldet. Meldet Claude Code eine Notification mit dem Typ <code>idle_prompt</code>, sendet der Befehl <code>StatusDisplay hook</code> nichts. Nach einem Stop bleibt der Zustand dann <code>done</code>.</p>
-<p lang="en">The state <code>error</code> comes only from a client that reports it itself. If Claude Code reports a Notification with the type <code>idle_prompt</code>, the command <code>StatusDisplay hook</code> sends nothing. After a Stop, the state then stays <code>done</code>.</p>
-<p lang="de">Meldet ein Agent im Zustand <code>running</code> länger als 30 Minuten nichts, zeigt das Panel „unklar seit“ in Grau. Die Zeit zählt ab der letzten Meldung. Nach 4 Stunden ohne Meldung entfernt die App den Eintrag.</p>
-<p lang="en">If an agent in the state <code>running</code> reports nothing for more than 30 minutes, the panel shows “unklar seit” in gray. The time counts from the last report. After 4 hours without a report, the app removes the entry.</p>
+<p lang="de">Nur ein Client über MCP oder <code>/v1/events</code> kann <code>error</code> melden. Der Hook-Eintrag meldet <code>error</code> nie. Meldet Claude Code eine Notification mit dem Typ <code>idle_prompt</code>, sendet der Befehl <code>StatusDisplay hook</code> nichts. Nach einem Stop bleibt der Zustand dann <code>done</code>.</p>
+<p lang="en">Only a client through MCP or <code>/v1/events</code> can report <code>error</code>. The hook entry never reports <code>error</code>. If Claude Code reports a Notification with the type <code>idle_prompt</code>, the command <code>StatusDisplay hook</code> sends nothing. After a Stop, the state then stays <code>done</code>.</p>
+<p lang="de">Meldet ein Agent im Zustand <code>running</code> länger als 30 Minuten nichts, zeigt das Panel „unklar seit“ in Grau. „unklar seit“ zeigt die Zeit seit der letzten Meldung. Nach 4 Stunden ohne Meldung entfernt die App den Eintrag.</p>
+<p lang="en">If an agent in the state <code>running</code> reports nothing for more than 30 minutes, the panel shows “unklar seit” in gray. “unklar seit” shows the time since the last report. After 4 hours without a report, the app removes the entry.</p>
 <p lang="de">Ein Eintrag im Zustand <code>done</code> verschwindet nach 10 Minuten. Einträge im Zustand <code>waiting</code> oder <code>error</code> bleiben, bis eine neue Meldung kommt.</p>
 <p lang="en">An entry in the state <code>done</code> disappears after 10 minutes. Entries in the state <code>waiting</code> or <code>error</code> stay until a new report arrives.</p>
 </section>
@@ -188,11 +188,11 @@
 <li lang="de">Ein eigener PR mit roter CI ist rot. Ein Draft ist nie rot und zählt nicht in „Offen“.</li>
 <li lang="en">One of your own PRs with red CI is red. A draft is never red and does not count in “Offen”.</li>
 </ul>
-<p lang="de">Repos lassen sich ausblenden. Review-Anfragen aus ausgeblendeten Repos stehen in der Zeile „Ausgeblendet · N zu reviewen“. Ist darunter eine Extra-Anfrage, ist die Zahl N orange. Eigene PRs aus ausgeblendeten Repos erscheinen nirgends.</p>
+<p lang="de">Du kannst Repos ausblenden. Review-Anfragen aus ausgeblendeten Repos stehen in der Zeile „Ausgeblendet · N zu reviewen“. Ist darunter eine Extra-Anfrage, ist die Zahl N orange. Eigene PRs aus ausgeblendeten Repos erscheinen nirgends.</p>
 <p lang="en">You can hide repos. Review requests from hidden repos are in the line “Ausgeblendet · N zu reviewen”. If one of them is an extra request, the number N is orange. Your own PRs from hidden repos do not appear anywhere.</p>
 <h3>Dashboard</h3>
-<p lang="de">Das Menü hat den Eintrag „Dashboard öffnen“. Das Fenster hat drei Spalten: die Seitenleiste, die Liste und die Details. Die Seitenleiste hat vier Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs und Schon freigegeben. Darunter stehen die Repos und eine Zeile je Agent.</p>
-<p lang="en">The menu has the item “Dashboard öffnen”. The window has three columns: the sidebar, the list and the details. The sidebar has four areas: Wartet auf dich, Code-Owner-Reviews, Deine PRs and Schon freigegeben. Below them are the repos and one row for each agent.</p>
+<p lang="de">Das Menü hat den Eintrag „Dashboard öffnen“. Das Dashboard-Fenster hat drei Spalten: die Seitenleiste, die Liste und die Details. Die Seitenleiste hat vier Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs und Schon freigegeben. Darunter stehen die Repos und eine Zeile je Agent.</p>
+<p lang="en">The menu has the item “Dashboard öffnen”. The dashboard window has three columns: the sidebar, the list and the details. The sidebar has four areas: Wartet auf dich, Code-Owner-Reviews, Deine PRs and Schon freigegeben. Below them are the repos and one row for each agent.</p>
 <p lang="de">Mit ⌘R aktualisierst du die Liste. Enter oder ein Doppelklick öffnet den PR. Die App ruft GitHub alle 120 Sekunden ab.</p>
 <p lang="en">Press ⌘R to refresh the list. Enter or a double-click opens the PR. The app calls GitHub every 120 seconds.</p>
 <p lang="de">Das GitHub-Token holt die App nur mit <code>gh auth token --hostname &lt;Host&gt;</code>. Dafür musst du je Host einmal <code>gh auth login --hostname &lt;Host&gt;</code> ausführen. Die App kann auch GitHub Enterprise und Jira Cloud anbinden.</p>
@@ -225,11 +225,11 @@
 <div class="kopfzeile"><span class="nr">06</span><h2><span lang="de">Das Display (AKP02)</span><span lang="en">The display (AKP02)</span></h2></div>
 <p lang="de">Das Display ist ein AJAZZ AKP02. Es ist ein USB-HID-Gerät mit der Hersteller-ID <code>0x0300</code> und der Produkt-ID <code>0x3017</code>. macOS erkennt es ohne Treiber. Die App liest keine Eingaben vom Display.</p>
 <p lang="en">The display is an AJAZZ AKP02. It is a USB HID device with the vendor ID <code>0x0300</code> and the product ID <code>0x3017</code>. macOS detects it without a driver. The app does not read any input from the display.</p>
-<p lang="de">Das Display erwartet das Bild hochkant mit 462 × 1920 Pixeln. Deshalb dreht die App das Panel um 90 Grad im Uhrzeigersinn. Sie kodiert es als JPEG und sendet es in USB-Paketen (HID-Reports) mit je 1024 Byte. Zum Abschluss sendet sie den Gerätebefehl <code>STP</code>. Die App sendet immer ein Vollbild und nie ein Teilbild.</p>
-<p lang="en">The display expects the picture in portrait format with 462 × 1920 pixels. Thus the app rotates the panel by 90 degrees clockwise. It encodes the panel as a JPEG and sends it in USB packets (HID reports) of 1024 bytes each. To finish, it sends the device command <code>STP</code>. The app always sends a full frame and never a partial frame.</p>
+<p lang="de">Das Display erwartet das Bild hochkant mit 462 × 1920 Pixeln. Deshalb dreht die App das Panel um 90 Grad im Uhrzeigersinn. Sie kodiert es als JPEG und sendet es in USB-Paketen (HID-Reports) mit je 1024 Byte. Zum Abschluss sendet sie den Gerätebefehl <code>STP</code>. Die App sendet immer ein Vollbild.</p>
+<p lang="en">The display expects the picture in portrait format with 462 × 1920 pixels. Thus the app rotates the panel by 90 degrees clockwise. It encodes the panel as a JPEG and sends it in USB packets (HID reports) of 1024 bytes each. To finish, it sends the device command <code>STP</code>. The app always sends a full frame.</p>
 <h3>Heartbeat</h3>
-<p lang="de">Alle 5 Sekunden sendet die App den Gerätebefehl <code>CONNECT</code>. Ohne Heartbeat schläft das Display ein und zeigt das Logo des Herstellers. Nach dem Beenden der App sendet niemand mehr den Heartbeat.</p>
-<p lang="en">The app sends the device command <code>CONNECT</code> every 5 seconds. Without the heartbeat, the display goes to sleep and shows the manufacturer logo. After you quit the app, nothing sends the heartbeat.</p>
+<p lang="de">Alle 5 Sekunden sendet die App den Gerätebefehl <code>CONNECT</code>. Ohne Heartbeat schläft das Display ein und zeigt das Logo des Herstellers. Beendest du die App, hört der Heartbeat auf.</p>
+<p lang="en">The app sends the device command <code>CONNECT</code> every 5 seconds. Without the heartbeat, the display goes to sleep and shows the manufacturer logo. If you quit the app, the heartbeat stops.</p>
 <h3><span lang="de">Helligkeit</span><span lang="en">Brightness</span></h3>
 <p lang="de">Das Display setzt die Helligkeit bei jedem neuen Verbindungsaufbau zurück. Deshalb sendet die App nach jedem Verbinden und nach dem Aufwachen des Macs <code>DIS</code>, die Helligkeit und das letzte Panel. Der Standard ist 60 %. Der Regler in den Einstellungen geht von 0 bis 100 % in Schritten von 5.</p>
 <p lang="en">The display resets the brightness at each new connection. Thus the app sends <code>DIS</code>, the brightness and the last panel after each connection and after the Mac wakes up. The default is 60 %. The slider in the settings goes from 0 to 100 % in steps of 5.</p>
