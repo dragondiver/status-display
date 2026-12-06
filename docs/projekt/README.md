@@ -12,16 +12,17 @@ Dann `http://localhost:8000/projekt/` öffnen. `?lang=en` wählt Englisch.
 
 ## Bilder neu erzeugen
 
-Aus dem Repo-Wurzelverzeichnis:
+Aus dem Repo-Wurzelverzeichnis, mit einem temporären Ausgabeordner:
 
     swift build -c release
     BIN=$(swift build -c release --show-bin-path)
-    $BIN/StatusDisplay preview panel.png
-    $BIN/StatusDisplay preview-window fenster.png 480 110
-    $BIN/StatusDisplay preview-window fenster-ohne-agenten.png 480 110 --ohne-agenten
-    for f in panel fenster fenster-ohne-agenten; do cwebp -lossless -z 9 -metadata none $f.png -o docs/projekt/bilder/$f.webp; done
+    OUT=$(mktemp -d)
+    $BIN/StatusDisplay preview $OUT/panel.png
+    $BIN/StatusDisplay preview-window $OUT/fenster.png 480 110
+    $BIN/StatusDisplay preview-window $OUT/fenster-ohne-agenten.png 480 110 --ohne-agenten
+    for f in panel fenster fenster-ohne-agenten; do cwebp -lossless -z 9 -metadata none $OUT/$f.png -o docs/projekt/bilder/$f.webp; done
 
 Die Beispieldaten stehen in `sampleState` in `Sources/StatusDisplay/CLI.swift`. Die Bilder zeigen
 die deutsche Oberfläche. `akp02-schreibtisch-800.webp` und `-1600.webp` sind das Foto des Geräts,
-zugeschnitten, ohne Metadaten. Offen: Bildschirmfoto vom Dashboard und weitere Gerätefotos
+zugeschnitten, ohne Metadaten. Offen: Bildschirmfoto vom Dashboard und weitere Fotos vom Display
 (markierte Platzhalter in `index.html`).
