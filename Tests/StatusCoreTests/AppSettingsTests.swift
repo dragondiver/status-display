@@ -2,8 +2,16 @@ import XCTest
 @testable import StatusCore
 
 final class AppSettingsTests: XCTestCase {
+    /// Legt eine eigene Suite an und entfernt sie am Ende des Tests wieder.
+    private func makeDefaults(_ prefix: String = "AppSettingsTests") -> UserDefaults {
+        let name = "\(prefix)-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        addTeardownBlock { d.removePersistentDomain(forName: name) }
+        return d
+    }
+
     func testDefaultsAndRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         XCTAssertEqual(AppSettings.load(from: d), AppSettings())
         var s = AppSettings()
         s.hosts = ["ghe.firma.de"]
@@ -20,7 +28,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testPinnedAndHiddenRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.pinnedRepos = ["github.com/florianhuber/rundfunk"]
         s.hiddenRepos = ["github.com/florianhuber/dotfiles"]
@@ -52,7 +60,7 @@ final class AppSettingsTests: XCTestCase {
     // MARK: Host-Standard (Issue #19)
 
     func testShownAndHostDefaultsRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.hosts = ["github.com", "ghe.firma.de"]
         s.shownRepos = ["ghe.firma.de/florianhuber/rundfunk"]
@@ -150,7 +158,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testBoardWindowSettingsRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.boardWindowMode = .always
         s.boardWindowAlwaysOnTop = true
@@ -184,7 +192,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testJiraServersRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-Jira-\(UUID().uuidString)")!
+        let d = makeDefaults("AppSettingsTests-Jira")
         var s = AppSettings()
         s.jiraServers = [
             JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "tok1"),

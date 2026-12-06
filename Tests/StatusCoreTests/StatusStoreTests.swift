@@ -3,10 +3,16 @@ import XCTest
 
 final class StatusStoreTests: XCTestCase {
     private var defaults: UserDefaults!
+    private var suiteName: String!
     private let time = ManualTime()
 
     override func setUp() {
-        defaults = UserDefaults(suiteName: "StatusStoreTests-\(UUID().uuidString)")!
+        suiteName = "StatusStoreTests-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)!
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
     }
 
     private func makeStore() -> StatusStore {
