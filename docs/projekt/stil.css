@@ -1,0 +1,209 @@
+/* Projektseite status-display.
+   Leitmotiv: das Panel, ein Streifen im Seitenverhältnis 1920:462. Hero, Bilder und Legende
+   nehmen diese Form auf. Die Farben Orange, Rot, Grün und Grau haben dieselbe Bedeutung wie
+   auf dem Display und kommen auf der Seite nur dafür vor (Werte aus Sources/StatusCore/Render).
+   Schriften selbst ausgeliefert (OFL), keine Fremdserver. */
+
+@font-face { font-family: "Barlow Condensed"; src: url("schriften/barlow-condensed-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("schriften/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("schriften/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("schriften/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("schriften/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("schriften/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  /* Fläche und Tinte */
+  --papier: #f1efe9;
+  --karte: #faf9f6;
+  --vertieft: #e6e3da;
+  --tinte: #16161a;
+  --tinte2: #45454d;
+  --linie: #cfcbbf;
+  --link: #0a559f;
+  /* Panel, immer dunkel wie das Display */
+  --panel: #121216;
+  --panel-linie: #2a2a30;
+  --panel-text: #f4f4f6;
+  --panel-gedaempft: #9a9aa4;
+  --status: #b3263e;
+  /* Bedeutungsfarben: Fläche (wie auf dem Panel) und Textfarbe mit AA-Kontrast auf --papier */
+  --orange: #f0b43c;  --orange-text: #7d4f00;
+  --rot: #e52424;     --rot-text: #a81212;
+  --gruen: #5ac878;   --gruen-text: #1b6f36;
+  --grau: #6b6f76;    --grau-text: #565a61;
+  --serif: "Barlow Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
+  --sans: "Atkinson Hyperlegible Next", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --kopf: 3.5rem;
+  --seite: 66rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #0d0d11;
+    --karte: #15151a;
+    --vertieft: #1c1c22;
+    --tinte: #eeeef1;
+    --tinte2: #b4b4be;
+    --linie: #303038;
+    --link: #82b8ff;
+    --panel: #121216;
+    --orange-text: #f0b43c;
+    --rot-text: #ff7070;
+    --gruen-text: #5ac878;
+    --grau-text: #a0a4ac;
+  }
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; scroll-padding-top: calc(var(--kopf) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--tinte);
+  font: 400 1.0625rem/1.65 var(--sans); overflow-wrap: break-word;
+}
+:root[data-sprache="de"] [lang="en"], :root[data-sprache="en"] [lang="de"] { display: none !important; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1; margin: 0; text-transform: uppercase; letter-spacing: .01em; }
+h2 { font-size: clamp(2rem, 5vw, 3rem); }
+h3 { font-size: 1.45rem; font-weight: 600; margin-bottom: .5rem; }
+p { margin: 0 0 1em; max-width: 66ch; text-wrap: pretty; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+code { background: var(--vertieft); padding: .08em .35em; border-radius: 2px; overflow-wrap: anywhere; }
+pre code { white-space: pre; background: none; padding: 0; }
+pre { margin: 1rem 0; padding: 1rem 1.2rem; background: var(--panel); color: var(--panel-text); font: 400 .9rem/1.6 var(--mono); overflow-x: auto; border-left: 6px solid var(--status); }
+:root[data-sprache] .skip { position: absolute; left: -999px; }
+.skip:focus { left: .5rem; top: .5rem; z-index: 20; background: var(--karte); padding: .5rem .8rem; }
+
+/* Kopf */
+.kopf { position: sticky; top: 0; z-index: 10; height: var(--kopf); display: flex; align-items: stretch; background: var(--panel); color: var(--panel-text); border-bottom: 1px solid var(--panel-linie); }
+.marke { flex: none; display: flex; align-items: center; padding: 0 1.1rem; background: var(--status); color: #fff; font: 700 1.25rem/1 var(--serif); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
+.kopf nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.kopf nav ol { display: flex; height: 100%; margin: 0; padding: 0; list-style: none; }
+.kopf nav a { display: flex; height: 100%; align-items: center; gap: .5rem; padding: 0 .9rem; color: var(--panel-gedaempft); text-decoration: none; font-size: .95rem; white-space: nowrap; }
+.kopf nav a:hover { color: var(--panel-text); background: #1c1c22; }
+.kopf nav .nr { font-size: .75rem; }
+.kopf :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.sprachwahl { flex: none; margin: 0; border: 0; border-left: 1px solid var(--panel-linie); padding: 0 1rem; background: transparent; color: var(--panel-text); font: 500 .9rem var(--mono); cursor: pointer; }
+.sprachwahl:hover { background: #1c1c22; }
+:root[data-sprache="de"] .sprachwahl [data-s="de"], :root[data-sprache="en"] .sprachwahl [data-s="en"] { font-weight: 500; border-bottom: 2px solid var(--panel-text); }
+.sprachwahl span { padding: .15rem .1rem; opacity: .6; }
+:root[data-sprache="de"] .sprachwahl [data-s="de"], :root[data-sprache="en"] .sprachwahl [data-s="en"] { opacity: 1; }
+
+/* Seite */
+main { max-width: var(--seite); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 4rem; }
+section { padding-top: clamp(3.5rem, 8vw, 6rem); }
+section > * { max-width: 100%; }
+.etikett { display: inline-flex; gap: .6rem; align-items: center; margin: 0 0 1rem; font: 500 .8rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--tinte2); }
+.etikett b { font-weight: 500; }
+.entwurf { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--tinte); color: var(--tinte); font: 500 .8rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.kopfzeile { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.4rem; }
+.kopfzeile .nr { font: 500 .85rem var(--mono); color: var(--tinte2); border: 1px solid var(--linie); padding: .15rem .4rem; background: var(--karte); }
+.lead { font-size: 1.25rem; line-height: 1.55; max-width: 60ch; }
+.klein { font-size: .92rem; color: var(--tinte2); }
+
+/* Hero: der Streifen */
+.streifen { container-type: inline-size; display: grid; grid-template-columns: 25fr 40fr 35fr; aspect-ratio: 1920 / 462; background: var(--panel); color: var(--panel-text); margin: 1.2rem 0 2rem; overflow: hidden; border: 1px solid var(--panel-linie); }
+.streifen > div { padding: 2.4cqw 2.2cqw; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.streifen .z-status { background: var(--status); }
+.streifen h1 { font-size: 6.4cqw; line-height: .92; color: #fff; }
+.streifen .uhr { font: 700 3.6cqw/1 var(--serif); color: #fff; }
+.streifen .seit { font-size: 1.5cqw; color: rgba(255,255,255,.88); margin: 0; }
+.streifen .kop { font: 500 1.25cqw/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--panel-gedaempft); margin: 0; }
+.streifen .z-mitte { border-right: 2px solid var(--panel-linie); }
+.streifen dl { margin: 0; display: grid; gap: 1.3cqw; }
+.streifen dl div { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.streifen dt { font-size: 1.75cqw; color: var(--panel-gedaempft); }
+.streifen dd { margin: 0; font: 700 3.1cqw/1 var(--serif); letter-spacing: .02em; color: var(--panel-text); text-align: right; }
+.streifen .z-stand p { margin: 0; max-width: none; font-size: 1.9cqw; color: var(--panel-text); }
+.streifen .entwurf { align-self: flex-start; border-color: var(--orange); color: var(--panel-text); font-size: 1.4cqw; padding: .4cqw 1cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .streifen > div { animation: ein .7s cubic-bezier(.2,.7,.2,1) both; }
+  .streifen > div:nth-child(2) { animation-delay: .08s; }
+  .streifen > div:nth-child(3) { animation-delay: .16s; }
+  @keyframes ein { from { opacity: 0; transform: translateX(-14px); } }
+}
+@media (max-width: 40rem) {
+  .streifen { aspect-ratio: auto; grid-template-columns: 1fr; }
+  .streifen > div { padding: 1rem 1.1rem; gap: 1rem; }
+  .streifen .z-status { flex-direction: row; align-items: flex-end; }
+  .streifen h1 { font-size: 2.6rem; }
+  .streifen .uhr { font-size: 1.8rem; }
+  .streifen .seit { font-size: .8rem; }
+  .streifen .kop { font-size: .72rem; }
+  .streifen dt, .streifen .z-stand p { font-size: .95rem; }
+  .streifen dd { font-size: 1.4rem; }
+  .streifen .entwurf { font-size: .8rem; }
+  .streifen .z-mitte { border-right: 0; border-top: 2px solid var(--panel-linie); border-bottom: 2px solid var(--panel-linie); }
+}
+
+/* Bilder */
+figure { margin: 1.8rem 0; }
+figure img { display: block; width: 100%; height: auto; background: var(--panel); }
+figure.panelbild img { border: 1px solid var(--panel-linie); }
+figcaption { margin-top: .6rem; font-size: .92rem; color: var(--tinte2); max-width: 70ch; }
+.bildpaar { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.bildpaar figure { margin: 0; }
+@media (max-width: 44rem) { .bildpaar { grid-template-columns: 1fr; } }
+.foto img { border: 1px solid var(--linie); }
+
+/* Platzhalter */
+.platzhalter { margin: 1.8rem 0; display: grid; place-items: center; text-align: center; min-height: 12rem; padding: 1.5rem; border: 3px dashed var(--tinte2); background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in oklab, var(--linie) 60%, transparent) 14px 15px); }
+.platzhalter b { display: block; font: 700 2rem/1 var(--serif); text-transform: uppercase; letter-spacing: .04em; }
+.platzhalter > div > span { display: block; margin-top: .4rem; max-width: 52ch; color: var(--tinte2); font-size: .95rem; }
+
+/* Legende: kleine Streifen im Panel-Format */
+.legende { list-style: none; margin: 1.2rem 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .9rem 1.4rem; }
+.legende li { align-content: start; display: grid; grid-template-columns: 4.16rem 1fr; gap: .2rem .8rem; align-items: start; }
+.legende .chip { width: 4.16rem; height: 1rem; margin-top: .3rem; border: 1px solid rgba(0,0,0,.25); }
+.legende b { font-weight: 600; }
+.legende .was { grid-column: 2; font-size: .92rem; color: var(--tinte2); margin: 0; }
+.c-orange { background: var(--orange); } .c-rot { background: var(--rot); } .c-gruen { background: var(--gruen); } .c-grau { background: var(--grau); }
+.t-orange { color: var(--orange-text); } .t-rot { color: var(--rot-text); } .t-gruen { color: var(--gruen-text); } .t-grau { color: var(--grau-text); }
+.t-orange, .t-rot, .t-gruen, .t-grau { font-weight: 600; }
+
+/* Zonen in Panel-Proportion */
+.zonen { display: grid; grid-template-columns: 25fr 40fr 35fr; gap: 0; margin: 1.6rem 0; border: 1px solid var(--linie); background: var(--karte); }
+.zonen > div { padding: 1.1rem 1.2rem 1rem; border-top: 8px solid var(--linie); }
+.zonen > div + div { border-left: 1px solid var(--linie); }
+.zonen .zs { border-top-color: var(--status); }
+.zonen .za { border-top-color: var(--panel); }
+.zonen .zp { border-top-color: var(--panel); }
+.zonen p { margin: 0 0 .7rem; font-size: .98rem; }
+.zonen p:last-child { margin: 0; }
+@media (max-width: 52rem) { .zonen { grid-template-columns: 1fr; } .zonen > div + div { border-left: 0; border-top: 8px solid var(--panel); } }
+
+/* Tabellen */
+.tafel { margin: 1.6rem 0; border: 1px solid var(--linie); background: var(--karte); overflow-x: auto; }
+.tafel table { border-collapse: collapse; width: 100%; font-size: .96rem; min-width: 34rem; }
+.tafel th, .tafel td { padding: .65rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linie); }
+.tafel tr:last-child td { border-bottom: 0; }
+.tafel th { font: 500 .78rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--tinte2); background: var(--vertieft); }
+.tafel td:first-child { white-space: nowrap; }
+.pkt { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .45em; vertical-align: -.05em; }
+.pkt.c-orange { background: var(--orange); } .pkt.c-rot { background: var(--rot); } .pkt.c-gruen { background: var(--gruen); } .pkt.c-grau { background: var(--grau); }
+
+.liste { margin: 0 0 1.2rem; padding-left: 1.2rem; max-width: 66ch; }
+.liste li { margin-bottom: .45rem; padding-left: .2rem; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin: 1.6rem 0; }
+@media (max-width: 44rem) { .zwei { grid-template-columns: 1fr; } }
+
+/* Diagramm */
+.diagramm { margin: 1.8rem 0; }
+.diagramm .quer { overflow-x: auto; background: var(--karte); border: 1px solid var(--linie); padding: 1rem; }
+.diagramm svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+.diagramm .k { fill: var(--karte); stroke: var(--tinte); stroke-width: 1.5; }
+.diagramm .k.pan { fill: var(--panel); stroke: var(--tinte2); }
+.diagramm .k.app { fill: var(--status); stroke: var(--status); }
+.diagramm text { fill: var(--tinte); font-family: var(--sans); font-size: 14px; }
+.diagramm text.m { font-family: var(--mono); font-size: 11.5px; fill: var(--tinte2); }
+.diagramm text.hell { fill: #fff; } .diagramm text.hell.m { fill: #d8d8de; }
+.diagramm .l { stroke: var(--tinte); stroke-width: 1.5; fill: none; marker-end: url(#pf); }
+.diagramm .ps { fill: var(--tinte); }
+
+/* Fuß */
+.fuss { max-width: var(--seite); margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 3rem; border-top: 1px solid var(--linie); font-size: .92rem; color: var(--tinte2); }
+.fuss p { margin: 0 0 .4rem; }

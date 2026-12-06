@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="de" data-titel-de="Status-Display" data-titel-en="Status-Display (status display)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status-Display</title>
+<meta name="description" content="Status-Display: Eine Menüleisten-App für macOS zeigt Status, Agenten und PRs auf einem 9,2-Zoll-Streifen (AJAZZ AKP02). Status-Display: A macOS menu bar app shows status, agents and PRs on a 9.2-inch strip (AJAZZ AKP02).">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="stil.css">
+<script src="sprache.js"></script>
+<noscript><style>:root [lang="en"] { display: none; }</style></noscript>
+</head>
+<body>
+<a class="skip" href="#start"><span lang="de">Zum Inhalt</span><span lang="en">Go to the content</span></a>
+<header class="kopf">
+<a class="marke" href="#start">Status-Display</a>
+<nav data-aria-de="Abschnitte der Seite" data-aria-en="Page sections" aria-label="Abschnitte der Seite">
+<ol>
+<li><a href="#start"><span><span lang="de">Start</span><span lang="en">Start</span></span><span class="nr mono">01</span></a></li>
+<li><a href="#panel"><span><span lang="de">Panel</span><span lang="en">Panel</span></span><span class="nr mono">02</span></a></li>
+<li><a href="#agenten"><span><span lang="de">Agenten</span><span lang="en">Agents</span></span><span class="nr mono">03</span></a></li>
+<li><a href="#prs"><span><span lang="de">PRs</span><span lang="en">PRs</span></span><span class="nr mono">04</span></a></li>
+<li><a href="#fenster"><span><span lang="de">Ohne Display</span><span lang="en">No display</span></span><span class="nr mono">05</span></a></li>
+<li><a href="#geraet"><span><span lang="de">Gerät</span><span lang="en">Device</span></span><span class="nr mono">06</span></a></li>
+<li><a href="#repo"><span><span lang="de">Repo</span><span lang="en">Repo</span></span><span class="nr mono">07</span></a></li>
+</ol>
+</nav>
+<button class="sprachwahl" type="button"><span data-s="de">DE</span><span data-s="en">EN</span></button>
+</header>
+<main>
+
+<section id="start">
+<p class="etikett"><span lang="de">01 · Auftakt</span><span lang="en">01 · Introduction</span></p>
+<div class="streifen" role="group" data-aria-de="Kennzahlen des Displays" data-aria-en="Key figures of the display" aria-label="Kennzahlen des Displays">
+<div class="z-status">
+<h1>Status-<br>Display</h1>
+<p class="seit"><span lang="de">Menüleisten-App · Swift</span><span lang="en">Menu bar app · Swift</span></p>
+</div>
+<div class="z-mitte">
+<p class="kop"><span lang="de">Maße</span><span lang="en">Figures</span></p>
+<dl>
+<div><dt><span lang="de">Bilddiagonale</span><span lang="en">Screen diagonal</span></dt><dd>9,2″</dd></div>
+<div><dt><span lang="de">Pixel</span><span lang="en">Pixels</span></dt><dd>1920 × 462</dd></div>
+<div><dt><span lang="de">Anschluss</span><span lang="en">Connection</span></dt><dd>USB-HID</dd></div>
+<div><dt>Heartbeat</dt><dd>5 s</dd></div>
+</dl>
+</div>
+<div class="z-stand">
+<span class="entwurf"><span lang="de">Entwurf</span><span lang="en">Draft</span></span>
+<p lang="de">Stand: 6. Dezember 2026</p>
+<p lang="en">As of: 6 December 2026</p>
+</div>
+</div>
+<p class="lead" lang="de">Das Status-Display ist ein Bildschirmstreifen unter dem Monitor. Eine Menüleisten-App für macOS zeigt darauf den eigenen Status, die laufenden Agenten und die offenen PRs. Das Display ist ein AJAZZ AKP02 mit 9,2″ Diagonale. Die App nutzt Swift und braucht macOS 14 oder neuer.</p>
+<p class="lead" lang="en">The Status-Display is a screen strip below the monitor. A macOS menu bar app shows your own status, the running agents and the open PRs on it. The display is an AJAZZ AKP02 with a 9.2″ diagonal. The app uses Swift and needs macOS 14 or later.</p>
+<figure class="foto">
+<img src="bilder/akp02-schreibtisch-1600.webp" srcset="bilder/akp02-schreibtisch-800.webp 800w, bilder/akp02-schreibtisch-1600.webp 1600w" sizes="(min-width: 66rem) 62rem, 100vw" width="1600" height="880" alt="AKP02 in schwarzem Ständer vor einer Tastatur, links rote Statuszone „Deep Focus“ mit Uhr, Mitte Agenten, rechts PR-Tabelle." data-alt-de="AKP02 in schwarzem Ständer vor einer Tastatur, links rote Statuszone „Deep Focus“ mit Uhr, Mitte Agenten, rechts PR-Tabelle." data-alt-en="AKP02 in a black stand in front of a keyboard. On the left is the red status zone “Deep Focus” with a clock, in the middle are the agents, on the right is the PR table.">
+<figcaption><span lang="de">Das Display auf dem Schreibtisch.</span><span lang="en">The display on the desk.</span></figcaption>
+</figure>
+</section>
+
+<section id="panel">
+<div class="kopfzeile"><span class="nr">02</span><h2><span lang="de">Das Panel</span><span lang="en">The panel</span></h2></div>
+<p lang="de">Das Panel ist das Bild, das die App an das Display sendet. Es hat 1920 × 462 Pixel und drei Zonen. Die App zeichnet es als ein Bild und sendet es als Vollbild.</p>
+<p lang="en">The panel is the picture that the app sends to the display. It has 1920 × 462 pixels and three zones. The app draws it as one picture and sends it as a full frame.</p>
+<figure class="panelbild">
+<img src="bilder/panel.webp" width="1920" height="462" alt="Panel mit Beispieldaten: links rote Statuszone „Deep Focus“ mit Uhr 12:08 und „seit 47 min“, in der Mitte vier Agenten, rechts die PR-Tabelle mit rotem Rahmen und der Zeile „Ausgeblendet · 2 zu reviewen“." data-alt-de="Panel mit Beispieldaten: links rote Statuszone „Deep Focus“ mit Uhr 12:08 und „seit 47 min“, in der Mitte vier Agenten, rechts die PR-Tabelle mit rotem Rahmen und der Zeile „Ausgeblendet · 2 zu reviewen“." data-alt-en="Panel with sample data. On the left is the red status zone “Deep Focus” with the clock 12:08 and “seit 47 min”. In the middle are four agents. On the right is the PR table with a red frame and the line “Ausgeblendet · 2 zu reviewen”.">
+<figcaption><span lang="de">Ausgabe von <code>StatusDisplay preview</code> mit den Beispieldaten der App. Alle Bilder auf dieser Seite zeigen die deutsche Oberfläche.</span><span lang="en">Output of <code>StatusDisplay preview</code> with the sample data of the app. All pictures on this page show the German interface.</span></figcaption>
+</figure>
+<div class="zonen">
+<div class="zs">
+<h3><span lang="de">Status</span><span lang="en">Status</span></h3>
+<p lang="de">Der Status steht links. Die Zone zeigt seinen Namen, die Uhr und „seit“ mit der Dauer. Jeder Status hat eine eigene Farbe.</p>
+<p lang="en">The status is on the left. The zone shows its name, the clock and “seit” with the duration. Each status has its own color.</p>
+<p lang="de">Der Status ist von Hand gesetzt und hat einen Ablauf. Zur Wahl stehen ohne Ende, 30 Minuten, 1 Stunde, 2 Stunden und bis Tagesende. Dann gilt „Verfügbar“.</p>
+<p lang="en">You set the status by hand, and it has an expiry. The choices are no end, 30 minutes, 1 hour, 2 hours and until the end of the day. Then “Verfügbar” applies.</p>
+</div>
+<div class="za">
+<h3><span lang="de">Agenten</span><span lang="en">Agents</span></h3>
+<p lang="de">Die Mitte zeigt höchstens vier Agenten. Jede Zeile hat einen Punkt, den Namen und den Zustand. Gibt es mehr, steht dort „+N weitere“.</p>
+<p lang="en">The middle shows four agents at most. Each row has a dot, the name and the state. If there are more, the row “+N weitere” shows the rest.</p>
+<p lang="de">Die Reihenfolge ist: wartet, Fehler, läuft, fertig. Ein wartender Agent hat einen orangen Hintergrund.</p>
+<p lang="en">The order is: waiting, error, running, done. A waiting agent has an orange background.</p>
+</div>
+<div class="zp">
+<h3>PRs</h3>
+<p lang="de">Rechts steht eine Tabelle mit den Spalten Repo, Review und Offen. Sie hat höchstens fünf Zeilen. Zeilen mit Review-Anfragen stehen oben, danach folgen angeheftete Repos.</p>
+<p lang="en">On the right is a table with the columns Repo, Review and Offen. It has five rows at most. Rows with review requests are at the top, and pinned repos follow.</p>
+<p lang="de">Ist ein eigener PR rot, zeichnet die App einen roten Rahmen um die Zone. Sind die PR-Daten mehr als sechs Minuten alt, wird die Zone grau und zeigt „Stand“ mit einer Uhrzeit.</p>
+<p lang="en">If one of your own PRs is red, the app draws a red frame around the zone. If the PR data is more than six minutes old, the zone turns gray and shows “Stand” with a time.</p>
+</div>
+</div>
+<h3 style="margin-top:2.2rem"><span lang="de">Farben</span><span lang="en">Colors</span></h3>
+<p lang="de">Die vier Farben haben auf dem Panel und im Dashboard immer dieselbe Bedeutung. Zu jeder Farbe gehört ein Text oder eine Zahl.</p>
+<p lang="en">The four colors always have the same meaning on the panel and in the dashboard. Each color goes with a text or a number.</p>
+<ul class="legende">
+<li><span class="chip c-orange" aria-hidden="true"></span><b class="t-orange"><span lang="de">Orange</span><span lang="en">Orange</span></b><span class="was"><span lang="de">wartet auf dich, Extra-Anfrage</span><span lang="en">waits for you, extra request</span></span></li>
+<li><span class="chip c-rot" aria-hidden="true"></span><b class="t-rot"><span lang="de">Rot</span><span lang="en">Red</span></b><span class="was"><span lang="de">CI rot, Fehler</span><span lang="en">CI red, error</span></span></li>
+<li><span class="chip c-gruen" aria-hidden="true"></span><b class="t-gruen"><span lang="de">Grün</span><span lang="en">Green</span></b><span class="was"><span lang="de">Agent läuft</span><span lang="en">agent is running</span></span></li>
+<li><span class="chip c-grau" aria-hidden="true"></span><b class="t-grau"><span lang="de">Grau</span><span lang="en">Gray</span></b><span class="was"><span lang="de">fertig oder veraltet</span><span lang="en">done or out of date</span></span></li>
+</ul>
+</section>
+
+<section id="agenten">
+<div class="kopfzeile"><span class="nr">03</span><h2><span lang="de">Agenten</span><span lang="en">Agents</span></h2></div>
+<p lang="de">Ein Agent meldet seinen Zustand an die App. Claude Code und Codex melden per Hook. Andere Clients rufen das MCP-Tool <code>report_status</code> auf.</p>
+<p lang="en">An agent reports its state to the app. Claude Code and Codex report through a hook. Other clients call the MCP tool <code>report_status</code>.</p>
+<div class="diagramm">
+<div class="quer" tabindex="0" role="group" data-aria-de="Diagramm, horizontal verschiebbar" data-aria-en="Diagram, can be scrolled sideways" aria-label="Diagramm, horizontal verschiebbar">
+<svg viewBox="0 0 920 320" role="img" aria-label="Claude Code und Codex rufen den Hook auf. Der Hook sendet an die App über POST /v1/events. Ein MCP-Client sendet über POST /mcp mit Bearer-Token an die App. Die App zeigt das Ergebnis auf dem Display, im Dashboard und im Board-Fenster." data-aria-de="Claude Code und Codex rufen den Hook auf. Der Hook sendet an die App über POST /v1/events. Ein MCP-Client sendet über POST /mcp mit Bearer-Token an die App. Die App zeigt das Ergebnis auf dem Display, im Dashboard und im Board-Fenster." data-aria-en="Claude Code and Codex call the hook. The hook sends to the app through POST /v1/events. An MCP client sends to the app through POST /mcp with a bearer token. The app shows the result on the display, in the dashboard and in the board window." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ps"/></marker></defs>
+<rect x="20" y="20" width="160" height="56" class="k"/>
+<text x="100" y="53" text-anchor="middle">Claude Code</text>
+<rect x="20" y="96" width="160" height="56" class="k"/>
+<text x="100" y="129" text-anchor="middle">Codex</text>
+<rect x="20" y="232" width="160" height="56" class="k"/>
+<text x="100" y="265" text-anchor="middle" lang="de">MCP-Client</text>
+<text x="100" y="265" text-anchor="middle" lang="en">MCP client</text>
+<rect x="250" y="44" width="170" height="84" class="k"/>
+<text x="335" y="80" text-anchor="middle">Hook</text>
+<text x="335" y="102" text-anchor="middle" class="m">StatusDisplay hook</text>
+<path d="M180 48 L250 70" class="l"/>
+<path d="M180 124 L250 102" class="l"/>
+<path d="M420 86 L500 130" class="l"/>
+<text x="430" y="64" class="m">POST /v1/events</text>
+<path d="M180 260 L500 190" class="l"/>
+<text x="230" y="296" class="m" lang="de">POST /mcp · Bearer-Token</text>
+<text x="230" y="296" class="m" lang="en">POST /mcp · bearer token</text>
+<rect x="500" y="110" width="190" height="100" class="k app"/>
+<text x="595" y="152" text-anchor="middle" class="hell">App</text>
+<text x="595" y="176" text-anchor="middle" class="m hell">127.0.0.1:47615</text>
+<rect x="740" y="30" width="160" height="56" class="k pan"/>
+<text x="820" y="63" text-anchor="middle" class="hell">Display</text>
+<rect x="740" y="132" width="160" height="56" class="k"/>
+<text x="820" y="165" text-anchor="middle">Dashboard</text>
+<rect x="740" y="234" width="160" height="56" class="k"/>
+<text x="820" y="267" text-anchor="middle" lang="de">Board-Fenster</text>
+<text x="820" y="267" text-anchor="middle" lang="en">Board window</text>
+<path d="M690 150 L740 62" class="l"/>
+<path d="M690 160 L740 160" class="l"/>
+<path d="M690 170 L740 262" class="l"/>
+</svg>
+</div>
+<p class="klein" style="margin-top:.6rem"><span lang="de">Die Hooks senden nur an die Adresse 127.0.0.1. Der Server der App hört nur auf dieser Adresse.</span><span lang="en">The hooks send only to the address 127.0.0.1. The server of the app listens only on this address.</span></p>
+</div>
+<h3><span lang="de">Hook</span><span lang="en">Hook</span></h3>
+<p lang="de">Die Hooks in <code>~/.claude/settings.json</code> und <code>~/.codex/hooks.json</code> rufen <code>StatusDisplay hook claude-code</code> oder <code>StatusDisplay hook codex</code> auf. Sie rufen die App nicht direkt auf. Der feste Einstieg ist ein kleines Skript unter <code>~/Library/Application Support/status-display/hook</code>.</p>
+<p lang="en">The hooks in <code>~/.claude/settings.json</code> and <code>~/.codex/hooks.json</code> call <code>StatusDisplay hook claude-code</code> or <code>StatusDisplay hook codex</code>. They do not call the app directly. The fixed entry point is a small script at <code>~/Library/Application Support/status-display/hook</code>.</p>
+<p lang="de">Die App schreibt dieses Skript bei jedem Start neu. Zieht die App um, bleiben die Einträge in <code>~/.claude</code> und <code>~/.codex</code> gültig. Der Hook-Eintrag hat ein Zeitlimit von 2 Sekunden. Der Hook kürzt den Prompt auf 300 Zeichen. Nur das Dashboard zeigt Prompt und Pfad.</p>
+<p lang="en">The app writes this script again at each start. If the app moves, the entries in <code>~/.claude</code> and <code>~/.codex</code> stay valid. The hook entry has a time limit of 2 seconds. The hook cuts the prompt to 300 characters. Only the dashboard shows the prompt and the path.</p>
+<h3>MCP</h3>
+<p lang="de">Der MCP-Endpunkt ist <code>http://127.0.0.1:47615/mcp</code> (Streamable HTTP, nur JSON-Antworten). Jede Anfrage braucht den Header <code>Authorization: Bearer</code> mit dem Bearer-Token aus der Datei <code>~/Library/Application Support/status-display/token</code>.</p>
+<p lang="en">The MCP endpoint is <code>http://127.0.0.1:47615/mcp</code> (Streamable HTTP, JSON responses only). Each request needs the header <code>Authorization: Bearer</code> with the bearer token from the file <code>~/Library/Application Support/status-display/token</code>.</p>
+<p lang="de"><code>report_status</code> verlangt <code>state</code> und <code>name</code>. Optional sind <code>project</code>, <code>detail</code>, <code>url</code> und <code>path</code>. Den Port stellst du in den Einstellungen ein. Erlaubt sind 1024 bis 65535.</p>
+<p lang="en"><code>report_status</code> requires <code>state</code> and <code>name</code>. The fields <code>project</code>, <code>detail</code>, <code>url</code> and <code>path</code> are optional. Set the port in the settings. The allowed range is 1024 to 65535.</p>
+<h3><span lang="de">Zustände</span><span lang="en">States</span></h3>
+<div class="tafel">
+<table>
+<thead><tr><th><span lang="de">Zustand</span><span lang="en">State</span></th><th><span lang="de">Anzeige</span><span lang="en">Display</span></th><th><span lang="de">Hook-Ereignis</span><span lang="en">Hook event</span></th></tr></thead>
+<tbody>
+<tr><td><span class="pkt c-gruen"></span><code>running</code></td><td><span class="t-gruen"><span lang="de">läuft</span><span lang="en">“läuft” (running)</span></span></td><td>SessionStart, UserPromptSubmit, PostToolUse</td></tr>
+<tr><td><span class="pkt c-orange"></span><code>waiting</code></td><td><span class="t-orange"><span lang="de">wartet 1:05 h</span><span lang="en">“wartet 1:05 h” (waiting)</span></span></td><td>Notification, <span lang="de">bei Codex</span><span lang="en">for Codex:</span> PermissionRequest</td></tr>
+<tr><td><span class="pkt c-grau"></span><code>done</code></td><td><span class="t-grau"><span lang="de">fertig</span><span lang="en">“fertig” (done)</span></span></td><td>Stop</td></tr>
+<tr><td><span class="pkt c-rot"></span><code>error</code></td><td><span class="t-rot"><span lang="de">Fehler</span><span lang="en">“Fehler” (error)</span></span></td><td><span lang="de">kein Hook-Ereignis</span><span lang="en">no hook event</span></td></tr>
+<tr><td><code>ended</code></td><td><span lang="de">Eintrag verschwindet</span><span lang="en">the entry disappears</span></td><td>SessionEnd</td></tr>
+</tbody></table>
+</div>
+<p lang="de">Der Zustand <code>error</code> kommt nur von einem Client, der ihn selbst meldet. Eine Notification mit dem Typ <code>idle_prompt</code> ignoriert der Hook. Danach gilt weiter „fertig“.</p>
+<p lang="en">The state <code>error</code> comes only from a client that reports it itself. The hook ignores a Notification with the type <code>idle_prompt</code>. Then “fertig” stays.</p>
+<p lang="de">Meldet ein Agent im Zustand <code>running</code> länger als 30 Minuten nichts, zeigt das Panel „unklar seit“ in Grau. Die Zeit zählt ab der letzten Meldung. Nach 4 Stunden ohne Meldung entfernt die App den Eintrag.</p>
+<p lang="en">If an agent in the state <code>running</code> reports nothing for more than 30 minutes, the panel shows “unklar seit” in gray. The time counts from the last report. After 4 hours without a report, the app removes the entry.</p>
+<p lang="de">Ein Eintrag im Zustand <code>done</code> verschwindet nach 10 Minuten. Einträge im Zustand <code>waiting</code> oder <code>error</code> bleiben, bis eine neue Meldung kommt.</p>
+<p lang="en">An entry in the state <code>done</code> disappears after 10 minutes. Entries in the state <code>waiting</code> or <code>error</code> stay until a new report arrives.</p>
+</section>
+
+<section id="prs">
+<div class="kopfzeile"><span class="nr">04</span><h2><span lang="de">Pull Requests und Dashboard</span><span lang="en">Pull requests and dashboard</span></h2></div>
+<p lang="de">Die Reihenfolge ist die Botschaft. Zuerst steht, was auf dich wartet. Danach folgt, was rot ist. Alles andere steht dahinter.</p>
+<p lang="en">The order is the message. First comes what waits for you. Next comes what is red. Everything else comes after that.</p>
+<ul class="liste">
+<li lang="de">Eine Extra-Anfrage ist eine Review-Anfrage, die an dich persönlich geht. Sie steht ganz oben. Auf dem Panel ist die Review-Zahl dann orange.</li>
+<li lang="en">An extra request is a review request that goes to you personally. It is at the very top. On the panel, the review number is then orange.</li>
+<li lang="de">Eine Code-Owner-Anfrage zählt als „zu reviewen“, solange niemand reviewt hat. Hat jemand anderes reviewt, steht der PR unter „Schon freigegeben“.</li>
+<li lang="en">A code owner request counts as “to review” as long as nobody has reviewed. If somebody else has reviewed, the PR is under “Schon freigegeben”.</li>
+<li lang="de">Ein eigener PR mit roter CI ist rot. Ein Draft ist nie rot und zählt nicht in „Offen“.</li>
+<li lang="en">One of your own PRs with red CI is red. A draft is never red and does not count in “Offen”.</li>
+</ul>
+<p lang="de">Repos lassen sich ausblenden. Review-Anfragen aus ausgeblendeten Repos stehen in der Zeile „Ausgeblendet · N zu reviewen“. Ist darunter eine Extra-Anfrage, ist die Zahl N orange. Eigene PRs aus ausgeblendeten Repos erscheinen nirgends.</p>
+<p lang="en">You can hide repos. Review requests from hidden repos are in the line “Ausgeblendet · N zu reviewen”. If one of them is an extra request, the number N is orange. Your own PRs from hidden repos do not appear anywhere.</p>
+<h3>Dashboard</h3>
+<p lang="de">Das Menü hat den Eintrag „Dashboard öffnen“. Das Fenster hat drei Spalten: Bereiche und Repos, die Liste und die Details. Es hat fünf Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs, Agenten und Schon freigegeben.</p>
+<p lang="en">The menu has the item “Dashboard öffnen”. The window has three columns: areas and repos, the list and the details. It has five areas: Wartet auf dich, Code-Owner-Reviews, Deine PRs, Agenten and Schon freigegeben.</p>
+<p lang="de">Mit ⌘R aktualisierst du die Liste. Enter oder ein Doppelklick öffnet den PR. Die App ruft GitHub alle 120 Sekunden ab.</p>
+<p lang="en">Press ⌘R to refresh the list. Enter or a double-click opens the PR. The app calls GitHub every 120 seconds.</p>
+<p lang="de">Das GitHub-Token holt die App nur mit <code>gh auth token --hostname</code>. Voraussetzung ist <code>gh auth login --hostname</code> für jeden Host. Die App kann auch GitHub Enterprise und Jira Cloud anbinden.</p>
+<p lang="en">The app gets the GitHub token only with <code>gh auth token --hostname</code>. Each host needs <code>gh auth login --hostname</code> first. The app can also connect GitHub Enterprise and Jira Cloud.</p>
+<div class="platzhalter" role="img" data-aria-de="Platzhalter: Bildschirmfoto des Dashboards folgt" data-aria-en="Placeholder: screenshot of the dashboard follows" aria-label="Platzhalter: Bildschirmfoto des Dashboards folgt">
+<div><b><span lang="de">Bild folgt</span><span lang="en">Picture follows</span></b><span><span lang="de">Hier steht ein Bildschirmfoto des Dashboards mit seinen drei Spalten.</span><span lang="en">A screenshot of the dashboard with its three columns goes here.</span></span></div>
+</div>
+</section>
+
+<section id="fenster">
+<div class="kopfzeile"><span class="nr">05</span><h2><span lang="de">Ohne Display</span><span lang="en">Without a display</span></h2></div>
+<p lang="de">Ohne AKP02 nutzt du das Board-Fenster. Das Menü hat dafür den Eintrag „Board-Fenster anzeigen“. Das Fenster zeigt dieselben drei Zonen mit denselben Farben wie das Panel.</p>
+<p lang="en">Without an AKP02, use the board window. The menu has the item “Board-Fenster anzeigen” for it. The window shows the same three zones with the same colors as the panel.</p>
+<p lang="de">Das Fenster zeichnet das Bild in seiner eigenen Größe. Die Schrift hat feste Punktgrößen. Die Kleinstgröße ist 400 × 100 Punkt. Gibt es keine Agenten, entfällt deren Zone, und die PR-Tabelle bekommt den Platz.</p>
+<p lang="en">The window draws the picture at its own size. The text has fixed point sizes. The smallest size is 400 × 100 points. If there are no agents, the window does not draw their zone, and the PR table gets the space.</p>
+<div class="bildpaar">
+<figure class="panelbild">
+<img src="bilder/fenster.webp" width="960" height="220" alt="Board-Fenster mit Beispieldaten und vier Agenten: Status „Deep Focus“, Agenten in Orange, Grün und Grau, PR-Tabelle mit rotem Rahmen." data-alt-de="Board-Fenster mit Beispieldaten und vier Agenten: Status „Deep Focus“, Agenten in Orange, Grün und Grau, PR-Tabelle mit rotem Rahmen." data-alt-en="Board window with sample data and four agents: status “Deep Focus”, agents in orange, green and gray, PR table with a red frame.">
+<figcaption><span lang="de"><code>preview-window fenster.png 480 110</code>, mit Agenten.</span><span lang="en"><code>preview-window fenster.png 480 110</code>, with agents.</span></figcaption>
+</figure>
+<figure class="panelbild">
+<img src="bilder/fenster-ohne-agenten.webp" width="960" height="220" alt="Board-Fenster mit Beispieldaten ohne Agenten: links die Statuszone, rechts die breitere PR-Tabelle mit rotem Rahmen." data-alt-de="Board-Fenster mit Beispieldaten ohne Agenten: links die Statuszone, rechts die breitere PR-Tabelle mit rotem Rahmen." data-alt-en="Board window with sample data and no agents: the status zone on the left, the wider PR table with a red frame on the right.">
+<figcaption><span lang="de">Mit <code>--ohne-agenten</code>.</span><span lang="en">With <code>--ohne-agenten</code>.</span></figcaption>
+</figure>
+</div>
+<p class="klein"><span lang="de">Die Bilder zeigen die deutsche Oberfläche.</span><span lang="en">The pictures show the German interface.</span></p>
+</section>
+
+<section id="geraet">
+<div class="kopfzeile"><span class="nr">06</span><h2><span lang="de">Das Gerät</span><span lang="en">The device</span></h2></div>
+<p lang="de">Das AKP02 ist ein USB-HID-Gerät mit der Hersteller-ID <code>0x0300</code> und der Produkt-ID <code>0x3017</code>. macOS erkennt es ohne Treiber. Die App liest keine Eingaben vom Display.</p>
+<p lang="en">The AKP02 is a USB HID device with the vendor ID <code>0x0300</code> and the product ID <code>0x3017</code>. macOS detects it without a driver. The app does not read any input from the display.</p>
+<p lang="de">Die App sendet das Panel als JPEG in Reports mit je 1024 Byte. Zum Abschluss sendet sie den Befehl <code>STP</code>. Die App dreht das Bild im Puffer des Displays um 90 Grad. Die App unterstützt nur Vollbilder und keine Teilbilder.</p>
+<p lang="en">The app sends the panel as a JPEG in reports of 1024 bytes each. To finish, it sends the command <code>STP</code>. The app rotates the picture by 90 degrees in the buffer of the display. The app supports full frames only, not partial frames.</p>
+<h3>Heartbeat</h3>
+<p lang="de">Alle 5 Sekunden sendet die App den Befehl <code>CONNECT</code>. Bleibt der Heartbeat aus, schläft das Panel ein und zeigt das Logo des Herstellers. Beendest du die App, passiert dasselbe. Das ist ein sichtbares Zeichen, dass die App nicht läuft.</p>
+<p lang="en">The app sends the command <code>CONNECT</code> every 5 seconds. Without the heartbeat, the panel goes to sleep and shows the manufacturer logo. The same happens when you quit the app. This is a visible sign that the app is not running.</p>
+<h3><span lang="de">Helligkeit</span><span lang="en">Brightness</span></h3>
+<p lang="de">Das Display setzt die Helligkeit bei jedem neuen Verbindungsaufbau zurück. Die App sendet nach jedem Verbinden und nach dem Aufwachen des Macs <code>DIS</code>, die Helligkeit und das letzte Bild. Der Standard ist 60 %. Der Regler in den Einstellungen geht von 0 bis 100 % in Schritten von 5.</p>
+<p lang="en">The display resets the brightness at each new connection. The app sends <code>DIS</code>, the brightness and the last picture after each connection and after the Mac wakes up. The default is 60 %. The slider in the settings goes from 0 to 100 % in steps of 5.</p>
+<p lang="de">Der Befehl <code>StatusDisplay display-test</code> zeigt 15 Sekunden lang Farbfelder auf dem Display.</p>
+<p lang="en">The command <code>StatusDisplay display-test</code> shows color fields on the display for 15 seconds.</p>
+<h3><span lang="de">Herkunft</span><span lang="en">Origin</span></h3>
+<p lang="de">Das Protokoll stammt aus <a href="https://github.com/deonspengler/akp02">deonspengler/akp02</a> (Version 2.0.0, MPL-2.0). Das Repo enthält von diesem Projekt nur die nach Swift portierte Datei <code>AKP02Protocol.swift</code>.</p>
+<p lang="en">The protocol comes from <a href="https://github.com/deonspengler/akp02">deonspengler/akp02</a> (version 2.0.0, MPL-2.0). From this project, the repo has only the file <code>AKP02Protocol.swift</code>, ported to Swift.</p>
+<p lang="de">Der Vorgänger war eine Firmware für einen ESP32 mit OLED-Anzeige und einem Taster. Seit dem 27. September 2026 ist die Mac-App an ihrer Stelle. Die Firmware liegt im Ordner <code>legacy-esp32/</code>.</p>
+<p lang="en">The predecessor was firmware for an ESP32 with an OLED screen and a button. Since 27 September 2026, the Mac app has taken its place. The firmware is in the folder <code>legacy-esp32/</code>.</p>
+<div class="platzhalter" role="img" data-aria-de="Platzhalter: weitere Fotos vom Gerät folgen" data-aria-en="Placeholder: more photos of the device follow" aria-label="Platzhalter: weitere Fotos vom Gerät folgen">
+<div><b><span lang="de">Bild folgt</span><span lang="en">Picture follows</span></b><span><span lang="de">Hier stehen weitere Fotos vom Gerät auf dem Schreibtisch, zum Beispiel im Betrieb neben dem Monitor.</span><span lang="en">More photos of the device on the desk go here, for example in use next to the monitor.</span></span></div>
+</div>
+</section>
+
+<section id="repo">
+<div class="kopfzeile"><span class="nr">07</span><h2><span lang="de">Repo und Lizenz</span><span lang="en">Repo and license</span></h2></div>
+<p lang="de">Der Code liegt unter <a href="https://github.com/dragondiver/status-display">github.com/dragondiver/status-display</a>. Die Lizenz ist MIT. Die Datei <code>Sources/StatusCore/Display/AKP02Protocol.swift</code> ist eine Ausnahme: Sie steht unter MPL-2.0.</p>
+<p lang="en">The code is at <a href="https://github.com/dragondiver/status-display">github.com/dragondiver/status-display</a>. The license is MIT. The file <code>Sources/StatusCore/Display/AKP02Protocol.swift</code> is an exception: it is under MPL-2.0.</p>
+<p lang="de">Zum Bauen genügen zwei Zeilen. Die App ist ad-hoc signiert. Auf einem anderen Mac startest du sie einmal per Rechtsklick und „Öffnen“.</p>
+<p lang="en">Two lines are enough to build the app. The app has an ad-hoc signature. On another Mac, start it once with a right-click and “Öffnen”.</p>
+<pre><code>swift test
+scripts/build.sh</code></pre>
+<p lang="de">Das Ergebnis ist <code>build/StatusDisplay.app</code>.</p>
+<p lang="en">The result is <code>build/StatusDisplay.app</code>.</p>
+</section>
+
+</main>
+<footer class="fuss">
+<p lang="de">Entwurf, Stand 6. Dezember 2026. Die Schriften Barlow Condensed, Atkinson Hyperlegible Next und IBM Plex Mono liegen auf dieser Seite und stehen unter der SIL Open Font License.</p>
+<p lang="en">Draft, as of 6 December 2026. The fonts Barlow Condensed, Atkinson Hyperlegible Next and IBM Plex Mono are on this page and are under the SIL Open Font License.</p>
+</footer>
+</body>
+</html>
