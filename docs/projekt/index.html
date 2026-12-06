@@ -23,7 +23,8 @@
 <li><a href="#prs"><span><span lang="de">PRs</span><span lang="en">PRs</span></span><span class="nr mono">04</span></a></li>
 <li><a href="#fenster"><span><span lang="de">Ohne Display</span><span lang="en">Without a display</span></span><span class="nr mono">05</span></a></li>
 <li><a href="#geraet"><span><span lang="de">Display</span><span lang="en">Display</span></span><span class="nr mono">06</span></a></li>
-<li><a href="#repo"><span><span lang="de">Repo</span><span lang="en">Repo</span></span><span class="nr mono">07</span></a></li>
+<li><a href="#einstellungen"><span><span lang="de">Einstellungen</span><span lang="en">Settings</span></span><span class="nr mono">07</span></a></li>
+<li><a href="#repo"><span><span lang="de">Repo</span><span lang="en">Repo</span></span><span class="nr mono">08</span></a></li>
 </ol>
 </nav>
 <button class="sprachwahl" type="button" aria-label="Switch to English"><span data-s="de">DE</span><span data-s="en">EN</span></button>
@@ -247,8 +248,86 @@
 </figure>
 </section>
 
+<section id="einstellungen">
+<div class="kopfzeile"><span class="nr">07</span><h2><span lang="de">Einstellungen</span><span lang="en">Settings</span></h2></div>
+<p lang="de">Das Menü der App hat den Eintrag „Einstellungen …“. Das Fenster hat fünf Reiter: Allgemein, Status, Agenten, Repos und Jira.</p>
+<p lang="en">The menu of the app has the item “Einstellungen …”. The window has five tabs: Allgemein, Status, Agenten, Repos and Jira.</p>
+<h3><span lang="de">Allgemein</span><span lang="en">Allgemein (general)</span></h3>
+<p lang="de">Im Reiter „Allgemein“ stellst du die GitHub-Hosts ein. Die Liste enthält github.com. Mit „Hinzufügen“ trägst du weitere Hosts ein, zum Beispiel GitHub Enterprise. „Entfernen“ löscht einen Host aus der Liste.</p>
+<p lang="en">In the tab “Allgemein”, you set the GitHub hosts. The list has github.com. With “Hinzufügen”, you add more hosts, for example GitHub Enterprise. “Entfernen” removes a host from the list.</p>
+<p lang="de">Das Feld „Pfad zu gh“ nimmt den Pfad zum Programm <code>gh</code>. Bleibt das Feld leer, wählt die App den Pfad automatisch. Der Regler „Helligkeit“ gilt für das Display und geht von 0 bis 100 % in Schritten von 5.</p>
+<p lang="en">The field “Pfad zu gh” takes the path to the program <code>gh</code>. If the field is empty, the app chooses the path automatically. The slider “Helligkeit” is for the display and goes from 0 to 100 % in steps of 5.</p>
+<p lang="de">Die Auswahl „Anzeigen“ steuert das Board-Fenster. Sie hat drei Werte: Automatisch, Immer und Nie. Bei „Automatisch“ ist das Board-Fenster sichtbar, solange kein AKP02 verbunden ist. „Immer im Vordergrund“ hält das Board-Fenster vor den anderen Fenstern. „Bei Anmeldung starten“ startet die App, wenn du dich am Mac anmeldest.</p>
+<p lang="en">The selection “Anzeigen” controls the board window. It has three values: Automatisch, Immer and Nie. With “Automatisch”, the board window is visible while no AKP02 is connected. “Immer im Vordergrund” keeps the board window in front of the other windows. “Bei Anmeldung starten” starts the app when you log in to the Mac.</p>
+<h3>Status</h3>
+<p lang="de">Der Reiter „Status“ zeigt die Liste der Status. Jede Zeile hat einen Namen und eine Farbe als #RRGGBB. Der Kreis rechts zeigt die Farbe. Das Panel nutzt diese Farbe für den Status (Abschnitt 02).</p>
+<p lang="en">The tab “Status” shows the list of statuses. Each row has a name and a color as #RRGGBB. The circle on the right shows the color. The panel uses this color for the status (section 02).</p>
+<p lang="de">„Neuer Status“ fügt eine Zeile mit dem Namen „Neu“ hinzu. „Löschen“ entfernt eine Zeile. Das gilt nicht für „Verfügbar“ und nicht für den letzten Status. „Übernehmen“ speichert die Liste.</p>
+<p lang="en">“Neuer Status” adds a row with the name “Neu”. “Löschen” removes a row. This does not apply to “Verfügbar” and not to the last status. “Übernehmen” saves the list.</p>
+<div class="bildpaar">
+<figure class="fensterbild">
+<a href="bilder/einstellungen-allgemein.webp"><img src="bilder/einstellungen-allgemein.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Allgemein“. Die Liste der GitHub-Hosts enthält github.com. Darunter stehen Felder für einen neuen Host und für den Pfad zu gh, der Regler „Helligkeit 60 %“, die Auswahl „Automatisch“ für das Board-Fenster und die Option „Bei Anmeldung starten“ mit Haken." data-alt-de="Einstellungsfenster, Reiter „Allgemein“. Die Liste der GitHub-Hosts enthält github.com. Darunter stehen Felder für einen neuen Host und für den Pfad zu gh, der Regler „Helligkeit 60 %“, die Auswahl „Automatisch“ für das Board-Fenster und die Option „Bei Anmeldung starten“ mit Haken." data-alt-en="Settings window, tab “Allgemein”. The list of GitHub hosts has github.com. Below it are fields for a new host and for the path to gh, the slider “Helligkeit 60 %”, the selection “Automatisch” for the board window and the option “Bei Anmeldung starten” with a check mark."></a>
+<figcaption><span lang="de">Der Reiter „Allgemein“.</span><span lang="en">The tab “Allgemein”.</span></figcaption>
+</figure>
+<figure class="fensterbild">
+<a href="bilder/einstellungen-status.webp"><img src="bilder/einstellungen-status.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Status“. Fünf Zeilen mit Name und Farbwert: Deep Focus, In Meeting, Easy Coding, Verfügbar und Pause, jeweils mit farbigem Kreis und Knopf „Löschen“. Bei „Verfügbar“ ist der Knopf grau. Unten stehen „Neuer Status“ und „Übernehmen“." data-alt-de="Einstellungsfenster, Reiter „Status“. Fünf Zeilen mit Name und Farbwert: Deep Focus, In Meeting, Easy Coding, Verfügbar und Pause, jeweils mit farbigem Kreis und Knopf „Löschen“. Bei „Verfügbar“ ist der Knopf grau. Unten stehen „Neuer Status“ und „Übernehmen“." data-alt-en="Settings window, tab “Status”. Five rows with a name and a color value: Deep Focus, In Meeting, Easy Coding, Verfügbar and Pause, each with a colored circle and a button “Löschen”. The button for “Verfügbar” is gray. At the bottom are “Neuer Status” and “Übernehmen”."></a>
+<figcaption><span lang="de">Der Reiter „Status“ mit fünf Status.</span><span lang="en">The tab “Status” with five statuses.</span></figcaption>
+</figure>
+</div>
+<h3><span lang="de">Agenten</span><span lang="en">Agenten (agents)</span></h3>
+<p lang="de">Im Reiter „Agenten“ stellst du den Port des Servers ein. Der Standard ist 47615. Gibst du einen Wert außerhalb von 1024 bis 65535 ein, bleibt der alte Port.</p>
+<p lang="en">In the tab “Agenten”, you set the port of the server. The default is 47615. If you enter a value outside 1024 to 65535, the old port stays.</p>
+<p lang="de">Das Feld „Token“ zeigt die ersten 8 Zeichen des Bearer-Tokens. „Neu erzeugen“ erzeugt ein neues Token und startet den Server neu. Die App stoppt den alten Server nur, wenn das neue Token entstanden ist.</p>
+<p lang="en">The field “Token” shows the first 8 characters of the bearer token. “Neu erzeugen” creates a new token and restarts the server. The app stops the old server only if the new token exists.</p>
+<p lang="de">Darunter stehen vier Textblöcke, jeder mit dem Knopf „Kopieren“:</p>
+<p lang="en">Below are four text blocks, each with the button “Kopieren”:</p>
+<ul class="liste">
+<li lang="de">Der Hook-Eintrag für Claude Code gehört in <code>~/.claude/settings.json</code>.</li>
+<li lang="en">The hook entry for Claude Code goes in <code>~/.claude/settings.json</code>.</li>
+<li lang="de">Der Hook-Eintrag für Codex gehört in <code>~/.codex/hooks.json</code>.</li>
+<li lang="en">The hook entry for Codex goes in <code>~/.codex/hooks.json</code>.</li>
+<li lang="de">Ein weiterer Block gehört in <code>~/.codex/config.toml</code>.</li>
+<li lang="en">Another block goes in <code>~/.codex/config.toml</code>.</li>
+<li lang="de">Der MCP-Eintrag gehört in die MCP-Konfiguration des Clients.</li>
+<li lang="en">The MCP entry goes in the MCP configuration of the client.</li>
+</ul>
+<p lang="de">Die App schreibt diese Dateien nicht. Du kopierst den Block und fügst ihn selbst in die Datei ein.</p>
+<p lang="en">The app does not write these files. You copy the block and add it to the file yourself.</p>
+<p lang="de">Der MCP-Block enthält das ganze Token mit dem aktuellen Port. Gib den Block nicht weiter. Das Bild zeigt nur den ersten Block.</p>
+<p lang="en">The MCP block contains the whole token with the current port. Do not give the block to others. The picture shows only the first block.</p>
+<h3>Repos</h3>
+<p lang="de">Im Reiter „Repos“ wählst du, wie die App jedes Repo behandelt. Zuerst wählst du den Host. „Repos neu laden“ ruft die Liste der Repos von GitHub ab und speichert sie. Links davon steht der Stand der Liste.</p>
+<p lang="en">In the tab “Repos”, you choose how the app handles each repo. First, choose the host. “Repos neu laden” gets the list of repos from GitHub and saves it. To its left is the time of the list.</p>
+<p lang="de">„Nicht eingestellte Repos“ gilt für Repos ohne eigene Einstellung: normal oder ausgeblendet. Für github.com ist der Standard normal, für jeden anderen Host ausgeblendet. Du stellst ihn je Host um.</p>
+<p lang="en">“Nicht eingestellte Repos” is for repos without their own setting: normal or hidden. The default is normal for github.com and hidden for each other host. You set it for each host.</p>
+<p lang="de">Die Liste „Angeheftet“ zeigt die angehefteten Repos des Hosts. Im Suchfeld suchst du nach <code>owner/repo</code>. Jedes Repo hat eine von drei Einstellungen: normal, angeheftet oder ausgeblendet. Die Knöpfe über der Trefferliste setzen alle Treffer auf einmal, und die App fragt vorher nach. Die Liste zeigt höchstens 200 Treffer.</p>
+<p lang="en">The list “Angeheftet” shows the pinned repos of the host. In the search field, you search for <code>owner/repo</code>. Each repo has one of three settings: normal, pinned or hidden. The buttons above the result list set all results at once, and the app asks first. The list shows 200 results at most.</p>
+<p lang="de">Was „angeheftet“ und „ausgeblendet“ auf dem Panel und im Dashboard bewirkt, steht in den Abschnitten 02 und 04.</p>
+<p lang="en">Sections 02 and 04 explain what “angeheftet” (pinned) and “ausgeblendet” (hidden) do on the panel and in the dashboard.</p>
+<div class="bildpaar">
+<figure class="fensterbild">
+<a href="bilder/einstellungen-agenten.webp"><img src="bilder/einstellungen-agenten.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Agenten“. Oben das Feld „Port“ mit 47615 und die Zeile „Token“ mit abgedecktem Wert und dem Knopf „Neu erzeugen“. Darunter der Textblock „Claude Code – in ~/.claude/settings.json einfügen“ mit dem Knopf „Kopieren“ und dem Anfang eines JSON-Eintrags mit Hooks." data-alt-de="Einstellungsfenster, Reiter „Agenten“. Oben das Feld „Port“ mit 47615 und die Zeile „Token“ mit abgedecktem Wert und dem Knopf „Neu erzeugen“. Darunter der Textblock „Claude Code – in ~/.claude/settings.json einfügen“ mit dem Knopf „Kopieren“ und dem Anfang eines JSON-Eintrags mit Hooks." data-alt-en="Settings window, tab “Agenten”. At the top, the field “Port” with 47615 and the row “Token” with a covered value and the button “Neu erzeugen”. Below it, the text block “Claude Code – in ~/.claude/settings.json einfügen” with the button “Kopieren” and the start of a JSON entry with hooks."></a>
+<figcaption><span lang="de">Der Reiter „Agenten“. Das Token ist im Bild abgedeckt.</span><span lang="en">The tab “Agenten”. The token is covered in the picture.</span></figcaption>
+</figure>
+<figure class="fensterbild">
+<a href="bilder/einstellungen-repos.webp"><img src="bilder/einstellungen-repos.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Repos“ für den Host github.com. Unter „Angeheftet“ stehen zwei Repos mit der Einstellung „angeheftet“. Das Suchfeld enthält „display“. Darunter stehen die Knöpfe „normal“, „anheften“ und „ausblenden“ für alle 2 Treffer und die zwei Treffer kuechen-display und status-display, beide auf „normal“." data-alt-de="Einstellungsfenster, Reiter „Repos“ für den Host github.com. Unter „Angeheftet“ stehen zwei Repos mit der Einstellung „angeheftet“. Das Suchfeld enthält „display“. Darunter stehen die Knöpfe „normal“, „anheften“ und „ausblenden“ für alle 2 Treffer und die zwei Treffer kuechen-display und status-display, beide auf „normal“." data-alt-en="Settings window, tab “Repos” for the host github.com. Under “Angeheftet”, two repos have the setting “angeheftet”. The search field has “display”. Below it are the buttons “normal”, “anheften” and “ausblenden” for all 2 results and the two results kuechen-display and status-display, both set to “normal”."></a>
+<figcaption><span lang="de">Der Reiter „Repos“, gefiltert auf „display“.</span><span lang="en">The tab “Repos”, filtered to “display”.</span></figcaption>
+</figure>
+</div>
+<h3>Jira</h3>
+<p lang="de">Einen Jira-Cloud-Server trägst du im Reiter „Jira“ ein: Domain, E-Mail und API-Token. Der Link „API-Token erstellen“ öffnet die Seite für API-Tokens bei Atlassian.</p>
+<p lang="en">You enter a Jira Cloud server in the tab “Jira”: domain, email and API token. The link “API-Token erstellen” opens the page for API tokens at Atlassian.</p>
+<p lang="de">Die App holt die offenen Tickets, die dir zugewiesen sind. Dafür nutzt sie die JQL-Abfrage <code>assignee=currentUser() AND statusCategory!=Done</code>. Das Dashboard zeigt die Tickets in der Seitenleiste im Bereich „Jira“ mit einer Zeile je Projekt. Die Liste gruppiert die Tickets nach Sprint.</p>
+<p lang="en">The app gets the open tickets that are assigned to you. For this, it uses the JQL query <code>assignee=currentUser() AND statusCategory!=Done</code>. The dashboard shows the tickets in the sidebar in the area “Jira” with one row for each project. The list groups the tickets by sprint.</p>
+<figure class="fensterbild" style="max-width:652px">
+<a href="bilder/einstellungen-jira.webp"><img src="bilder/einstellungen-jira.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Jira“. Unter „Jira Cloud Server“ steht „Kein Server konfiguriert.“ Unter „Server hinzufügen“ stehen drei leere Felder für Domain, E-Mail und API-Token, der graue Knopf „Hinzufügen“ und der Link „API-Token erstellen“." data-alt-de="Einstellungsfenster, Reiter „Jira“. Unter „Jira Cloud Server“ steht „Kein Server konfiguriert.“ Unter „Server hinzufügen“ stehen drei leere Felder für Domain, E-Mail und API-Token, der graue Knopf „Hinzufügen“ und der Link „API-Token erstellen“." data-alt-en="Settings window, tab “Jira”. Under “Jira Cloud Server”, it says “Kein Server konfiguriert.” Under “Server hinzufügen” are three empty fields for domain, email and API token, the gray button “Hinzufügen” and the link “API-Token erstellen”."></a>
+<figcaption><span lang="de">Der Reiter „Jira“ ohne eingetragenen Server.</span><span lang="en">The tab “Jira” with no server entered.</span></figcaption>
+</figure>
+<p class="klein"><span lang="de">Die Bilder zeigen die deutsche Oberfläche.</span><span lang="en">The pictures show the German interface.</span></p>
+</section>
+
 <section id="repo">
-<div class="kopfzeile"><span class="nr">07</span><h2><span lang="de">Repo und Lizenz</span><span lang="en">Repo and license</span></h2></div>
+<div class="kopfzeile"><span class="nr">08</span><h2><span lang="de">Repo und Lizenz</span><span lang="en">Repo and license</span></h2></div>
 <p lang="de">Der Code liegt unter <a href="https://github.com/dragondiver/status-display">github.com/dragondiver/status-display</a>. Die Lizenz ist MIT.</p>
 <p lang="en">The code is at <a href="https://github.com/dragondiver/status-display">github.com/dragondiver/status-display</a>. The license is MIT.</p>
 <p lang="de">Eine Datei ist die Ausnahme: <code>Sources/StatusCore/Display/AKP02Protocol.swift</code> steht unter MPL-2.0.</p>

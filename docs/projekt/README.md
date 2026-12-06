@@ -26,3 +26,4 @@ Die Beispieldaten stehen in `sampleState` in `Sources/StatusDisplay/CLI.swift`. 
 die deutsche Oberfläche. `akp02-schreibtisch-800.webp` und `-1600.webp` sind das Foto des Geräts,
 zugeschnitten, ohne Metadaten. `bilder/dashboard.webp` ist ein Bildschirmfoto von Florian
 (06.12.2026), ohne Metadaten, kein CLI-Ergebnis, und lässt sich nicht mit dem Skript neu erzeugen. `akp02-betrieb-800.webp` und `-1600.webp` sind ein Foto des Displays im Betrieb, zugeschnitten, ohne Metadaten. `favicon.svg` ist von Hand gezeichnet.
+`bilder/einstellungen-*.webp` (fünf Reiter des Einstellungsfensters) sind Bildschirmfotos (06.12.2026), ohne Metadaten, Token-Anfang abgedeckt, Repo-Liste auf „display“ gefiltert. Sie lassen sich nicht mit dem Skript neu erzeugen.
