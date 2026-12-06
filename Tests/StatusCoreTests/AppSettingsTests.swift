@@ -2,8 +2,20 @@ import XCTest
 @testable import StatusCore
 
 final class AppSettingsTests: XCTestCase {
+    /// Feste Suite pro Test (Name aus Klasse und Methode), vorher und nachher geleert.
+    /// `removePersistentDomain` löscht die plist nicht, daher kein UUID-Name:
+    /// So bleibt die Zahl der Dateien in ~/Library/Preferences begrenzt (#69).
+    private func makeDefaults() -> UserDefaults {
+        let suffix = name.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-") }
+        let suite = "status-display-tests.\(suffix)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        addTeardownBlock { d.removePersistentDomain(forName: suite) }
+        return d
+    }
+
     func testDefaultsAndRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         XCTAssertEqual(AppSettings.load(from: d), AppSettings())
         var s = AppSettings()
         s.hosts = ["ghe.firma.de"]
@@ -20,7 +32,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testPinnedAndHiddenRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.pinnedRepos = ["github.com/florianhuber/rundfunk"]
         s.hiddenRepos = ["github.com/florianhuber/dotfiles"]
@@ -52,7 +64,7 @@ final class AppSettingsTests: XCTestCase {
     // MARK: Host-Standard (Issue #19)
 
     func testShownAndHostDefaultsRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.hosts = ["github.com", "ghe.firma.de"]
         s.shownRepos = ["ghe.firma.de/florianhuber/rundfunk"]
@@ -150,7 +162,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testBoardWindowSettingsRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.boardWindowMode = .always
         s.boardWindowAlwaysOnTop = true
@@ -184,7 +196,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     func testJiraServersRoundTrip() {
-        let d = UserDefaults(suiteName: "AppSettingsTests-Jira-\(UUID().uuidString)")!
+        let d = makeDefaults()
         var s = AppSettings()
         s.jiraServers = [
             JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "tok1"),
