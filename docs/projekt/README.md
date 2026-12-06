@@ -24,5 +24,6 @@ Aus dem Repo-Wurzelverzeichnis, mit einem temporären Ausgabeordner:
 
 Die Beispieldaten stehen in `sampleState` in `Sources/StatusDisplay/CLI.swift`. Die Bilder zeigen
 die deutsche Oberfläche. `akp02-schreibtisch-800.webp` und `-1600.webp` sind das Foto des Geräts,
-zugeschnitten, ohne Metadaten. Offen: Bildschirmfoto vom Dashboard und weitere Fotos vom Display
-(markierte Platzhalter in `index.html`).
+zugeschnitten, ohne Metadaten. `bilder/dashboard.webp` ist ein Bildschirmfoto von Florian
+(06.12.2026), kein CLI-Ergebnis, und lässt sich nicht mit dem Skript neu erzeugen. Offen: weitere
+Fotos vom Display (markierter Platzhalter in `index.html`).

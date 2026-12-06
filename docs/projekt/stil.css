@@ -143,6 +143,8 @@ section > * { max-width: 100%; }
 /* Bilder */
 figure { margin: 1.8rem 0; }
 figure img { display: block; width: 100%; height: auto; background: var(--panel); }
+figure.fensterbild img { max-width: 1000px; background: none; border: 0; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .22)) drop-shadow(0 1px 3px rgb(0 0 0 / .3)); }
+@media (prefers-color-scheme: dark) { figure.fensterbild img { filter: drop-shadow(0 10px 22px rgb(0 0 0 / .6)) drop-shadow(0 0 1px rgb(255 255 255 / .25)); } }
 figure.panelbild img { border: 1px solid var(--panel-linie); }
 figcaption { margin-top: .6rem; font-size: .92rem; color: var(--tinte2); max-width: 70ch; }
 .bildpaar { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
