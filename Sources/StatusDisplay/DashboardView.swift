@@ -109,7 +109,7 @@ struct DashboardView: View {
         }
     }
 
-    /// ⌘1–⌘5 wählt einen Bereich. Unsichtbare Knöpfe, weil `keyboardShortcut` einen Knopf braucht.
+    /// ⌘1–⌘4 wählt einen Bereich. Unsichtbare Knöpfe, weil `keyboardShortcut` einen Knopf braucht.
     private var sectionShortcuts: some View {
         ZStack {
             ForEach(DashboardSection.allCases) { section in
