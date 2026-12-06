@@ -2,10 +2,10 @@ import Foundation
 
 public struct JiraServer: Codable, Equatable, Identifiable {
     public var domain: String
+    public var email: String
     /// Das Token liegt im Speicher, aber nicht in den UserDefaults, sondern im Schlüsselbund
     /// (siehe `JiraTokenStore`, status-display#65).
     public var token: String
-    public var email: String
 
     public var id: String { domain }
 

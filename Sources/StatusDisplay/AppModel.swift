@@ -27,7 +27,7 @@ final class AppModel: ObservableObject {
     /// konnte. Der App-Start läuft trotzdem weiter; die Einstellungen zeigen einen Hinweis.
     @Published private(set) var hookEntryError: String?
     @Published var settings: AppSettings {
-        didSet { if settings != oldValue { settings.save(); apply(oldValue) } }
+        didSet { if settings != oldValue { settings.save(previous: oldValue); apply(oldValue) } }
     }
 
     @Published private(set) var nextMeeting: MeetingInfo?

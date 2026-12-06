@@ -96,21 +96,31 @@ public struct AppSettings: Codable, Equatable {
         return settings
     }
 
-    /// Schreibt die Einstellungen ohne Jira-Tokens in die UserDefaults. Die Tokens gehen in
-    /// `tokenStore`, aber nur, wenn sich der Wert geändert hat; Einträge entfernter Server werden
-    /// gelöscht. Ein leeres Token wird nie geschrieben (es gilt als „nicht lesbar“).
+    /// Schreibt die Einstellungen ohne Jira-Tokens in die UserDefaults. `save` liest den
+    /// Schlüsselbund nie (jede Einstellungsänderung ruft `save` auf; Lesen könnte jedes Mal eine
+    /// Abfrage auslösen). Ein Token geht in `tokenStore`, wenn es nicht leer ist und sich
+    /// gegenüber `previous` geändert hat oder die Domain neu ist; ohne `previous` werden alle
+    /// nicht leeren Tokens geschrieben. Steht in den bisherigen Defaults noch ein Token für die
+    /// Domain (ein früheres Schreiben ist gescheitert), wird es erneut versucht. Scheitert das
+    /// Schreiben, bleibt das Token als Rückfall in den Defaults. Einträge entfernter Server
+    /// werden gelöscht (Vergleich mit den bisherigen Defaults).
     public func save(to defaults: UserDefaults = .standard,
-                     tokenStore: JiraTokenStore = KeychainJiraTokenStore()) {
+                     tokenStore: JiraTokenStore = KeychainJiraTokenStore(),
+                     previous: AppSettings? = nil) {
+        let old = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(AppSettings.self, from: $0) }
+        let pending = Set((old?.jiraServers ?? []).filter { !$0.token.isEmpty }.map(\.domain))
         var failed = Set<String>()
+        // Ein leeres Token löscht nie einen Eintrag: Token entfernen heißt Server entfernen.
         for server in jiraServers where !server.token.isEmpty {
-            guard tokenStore.token(for: server.domain) != server.token else { continue }
+            if let previous, !pending.contains(server.domain),
+               previous.jiraServers.first(where: { $0.domain == server.domain })?.token == server.token {
+                continue
+            }
             do { try tokenStore.setToken(server.token, for: server.domain) } catch { failed.insert(server.domain) }
         }
         let current = Set(jiraServers.map(\.domain))
-        if let old = defaults.data(forKey: Self.key).flatMap({ try? JSONDecoder().decode(AppSettings.self, from: $0) }) {
-            for server in old.jiraServers where !current.contains(server.domain) {
-                tokenStore.deleteToken(for: server.domain)
-            }
+        for server in old?.jiraServers ?? [] where !current.contains(server.domain) {
+            tokenStore.deleteToken(for: server.domain)
         }
         let encoder = JSONEncoder()
         encoder.userInfo[JiraServer.includeTokenKey] = failed

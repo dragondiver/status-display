@@ -291,12 +291,15 @@ final class AppSettingsTests: XCTestCase {
         var s = AppSettings()
         s.jiraServers = [JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "t1")]
         s.save(to: d, tokenStore: store)
-        s.brightness = 20
-        s.save(to: d, tokenStore: store)
+        var next = s
+        next.brightness = 20
+        next.save(to: d, tokenStore: store, previous: s)
         XCTAssertEqual(store.writeCount, 1)
-        s.jiraServers[0].token = "t2"
-        s.save(to: d, tokenStore: store)
+        var changed = next
+        changed.jiraServers[0].token = "t2"
+        changed.save(to: d, tokenStore: store, previous: next)
         XCTAssertEqual(store.writeCount, 2)
+        XCTAssertEqual(store.tokens["a.atlassian.net"], "t2")
     }
 
     func testUnreadableTokenLoadsEmptyAndIsNotOverwritten() {
@@ -309,7 +312,65 @@ final class AppSettingsTests: XCTestCase {
         var loaded = AppSettings.load(from: d, tokenStore: store)
         XCTAssertEqual(loaded.jiraServers.first?.token, "")
         loaded.brightness = 10
-        loaded.save(to: d, tokenStore: store)
+        loaded.save(to: d, tokenStore: store, previous: AppSettings.load(from: d, tokenStore: store))
         XCTAssertEqual(store.writeCount, 1)
+    }
+
+    func testSaveNeverReadsStore() {
+        let d = makeDefaults()
+        let store = InMemoryJiraTokenStore()
+        var s = AppSettings()
+        s.jiraServers = [JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "t1")]
+        s.save(to: d, tokenStore: store)
+        s.save(to: d, tokenStore: store, previous: s)
+        var other = s
+        other.jiraServers.removeAll()
+        other.save(to: d, tokenStore: store, previous: s)
+        XCTAssertEqual(store.readCount, 0)
+    }
+
+    func testDirectSaveFailureKeepsTokenAndRetries() {
+        let d = makeDefaults()
+        let store = InMemoryJiraTokenStore()
+        store.failWrites = true
+        var s = AppSettings()
+        s.jiraServers = [JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "geheim")]
+        s.save(to: d, tokenStore: store, previous: AppSettings())
+        XCTAssertTrue(rawSettings(d).contains("geheim"))
+        // Unverändert, Store scheitert weiterhin: Token bleibt in den Defaults.
+        s.save(to: d, tokenStore: store, previous: s)
+        XCTAssertTrue(rawSettings(d).contains("geheim"))
+        XCTAssertTrue(store.tokens.isEmpty)
+        // Store geht wieder: Token wandert in den Store und verschwindet aus den Defaults.
+        store.failWrites = false
+        s.save(to: d, tokenStore: store, previous: s)
+        XCTAssertEqual(store.tokens["a.atlassian.net"], "geheim")
+        XCTAssertFalse(rawSettings(d).contains("geheim"))
+    }
+
+    /// Store, der nur für eine Domain scheitert.
+    private final class PartlyFailingStore: JiraTokenStore {
+        var tokens: [String: String] = [:]
+        func token(for domain: String) -> String? { tokens[domain] }
+        func setToken(_ token: String, for domain: String) throws {
+            if domain == "b.atlassian.net" { throw KeychainJiraTokenStore.KeychainError(status: errSecInteractionNotAllowed) }
+            tokens[domain] = token
+        }
+        func deleteToken(for domain: String) { tokens[domain] = nil }
+    }
+
+    func testOnlyFailedServerStaysInDefaults() {
+        let d = makeDefaults()
+        let store = PartlyFailingStore()
+        var s = AppSettings()
+        s.jiraServers = [
+            JiraServer(domain: "a.atlassian.net", email: "a@firma.de", token: "tokA"),
+            JiraServer(domain: "b.atlassian.net", email: "b@firma.de", token: "tokB"),
+        ]
+        s.save(to: d, tokenStore: store)
+        let raw = rawSettings(d)
+        XCTAssertFalse(raw.contains("tokA"))
+        XCTAssertTrue(raw.contains("tokB"))
+        XCTAssertEqual(store.tokens, ["a.atlassian.net": "tokA"])
     }
 }

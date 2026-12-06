@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import os
 
 /// Ablage der Jira-Tokens, je Domain ein Eintrag (status-display#65).
 public protocol JiraTokenStore {
@@ -50,7 +51,11 @@ public struct KeychainJiraTokenStore: JiraTokenStore {
     }
 
     public func deleteToken(for domain: String) {
-        SecItemDelete(query(domain) as CFDictionary)
+        let status = SecItemDelete(query(domain) as CFDictionary)
+        if status != errSecSuccess && status != errSecItemNotFound {
+            Logger(subsystem: "com.fhuber.status-display", category: "jira-token")
+                .error("Jira-Token löschen fehlgeschlagen, OSStatus \(status)")
+        }
     }
 }
 
@@ -59,10 +64,11 @@ public final class InMemoryJiraTokenStore: JiraTokenStore {
     public var tokens: [String: String]
     public var failWrites = false
     public private(set) var writeCount = 0
+    public private(set) var readCount = 0
 
     public init(tokens: [String: String] = [:]) { self.tokens = tokens }
 
-    public func token(for domain: String) -> String? { tokens[domain] }
+    public func token(for domain: String) -> String? { readCount += 1; return tokens[domain] }
 
     public func setToken(_ token: String, for domain: String) throws {
         if failWrites { throw KeychainJiraTokenStore.KeychainError(status: errSecInteractionNotAllowed) }
