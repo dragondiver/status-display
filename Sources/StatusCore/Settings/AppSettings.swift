@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Einstellungen pro Mac. Nichts wird zwischen Macs synchronisiert.
 public struct AppSettings: Codable, Equatable {
@@ -116,7 +117,17 @@ public struct AppSettings: Codable, Equatable {
                previous.jiraServers.first(where: { $0.domain == server.domain })?.token == server.token {
                 continue
             }
-            do { try tokenStore.setToken(server.token, for: server.domain) } catch { failed.insert(server.domain) }
+            do {
+                try tokenStore.setToken(server.token, for: server.domain)
+            } catch {
+                failed.insert(server.domain)
+                let log = Logger(subsystem: "com.fhuber.status-display", category: "jira-token")
+                if let keychainError = error as? KeychainJiraTokenStore.KeychainError {
+                    log.error("Jira-Token schreiben fehlgeschlagen für \(server.domain, privacy: .public), OSStatus \(keychainError.status)")
+                } else {
+                    log.error("Jira-Token schreiben fehlgeschlagen für \(server.domain, privacy: .public): \(String(describing: error), privacy: .public)")
+                }
+            }
         }
         let current = Set(jiraServers.map(\.domain))
         for server in old?.jiraServers ?? [] where !current.contains(server.domain) {
