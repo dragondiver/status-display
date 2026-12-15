@@ -41,6 +41,31 @@ stehen die Repos und im Abschnitt „Agenten“ eine Zeile je Agent. Tastatur: �
 zeigt die App ein Dock-Symbol. Designgrundlage: `PRODUCT.md` und
 `docs/design/dashboard-prototypen.html` (Entwurf B).
 
+### Issues
+
+Neben jedem Repo stehen zwei Zahlen: offene PRs · offene Issues. Es erscheinen die Repos aus der
+Repo-Auswahl ohne die ausgeblendeten, wenn sie offene PRs oder Issues haben; ein angeheftetes Repo
+ohne beides fehlt hier (auf dem AKP02 bleibt es stehen). Issues aus Repos fremder Organisationen
+liest die App nur, wenn das Repo angeheftet oder eingeblendet ist oder PRs hat. Ein Klick auf ein Repo zeigt
+oben den Umschalter `PRs | Issues`.
+
+Auf github.com sind die Issues nach der Spalte im Board „Development“ gruppiert (In Progress, Ready,
+Review, Inbox, Backlog). Watching und Ideas stehen zugeklappt in einer Zeile. Eine Zeile zeigt
+Nummer und Titel, darunter Autonomy, rechts Priority. Rechts im Detail stehen Spalte, Autonomy,
+Priority, Zugewiesene und der verknüpfte PR, dazu die Knöpfe „Auf GitHub öffnen“ und „Im Board öffnen“.
+Fehlt einem Issue die Karte oder die Spalte, steht er unter „ohne Spalte“.
+
+Issues mit dem Label `question` sind orange und tragen das Etikett „Frage“. Sie stehen unter
+„Wartet auf dich“ und zählen in die orange Review-Zahl, auch auf dem AKP02 und im Board-Fenster.
+
+Ohne Board (andere Hosts als github.com) sind die Issues nach Label gruppiert, Issues ohne Label
+unter „ohne Label“. Das Gleiche gilt, wenn dem Token das Recht `read:project` fehlt; dann steht in der
+Fußzeile `gh auth refresh -s read:project`. Fehler beim Abruf stehen ebenfalls in der Fußzeile.
+
+Issues und Board kommen im selben Takt wie die PRs (alle 2 Minuten), ⌘R holt beides. Eigene Repos
+liest die App mit einer Suche (`user:@me`), weitere Repos (angeheftet, eingeblendet, mit PRs) über
+`repo:`-Suchen. Das Board „Development“ ist fest eingetragen (`IssueAPI.boardOwner`, `boardNumber`).
+
 ## Schnittstelle
 
 Alle Anfragen gehen an `http://127.0.0.1:47615` mit

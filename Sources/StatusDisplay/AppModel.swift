@@ -44,6 +44,10 @@ final class AppModel: ObservableObject {
     /// Läuft gerade ein PR-Abruf? Fürs Dashboard (Fortschrittsanzeige neben „Aktualisieren“).
     @Published private(set) var prsRefreshRunning = false
     private var prsRefreshPending = false
+    /// Offene GitHub-Issues samt Board-Spalten (status-display#76), im Takt der PRs abgerufen.
+    @Published private(set) var issues = IssueAggregator()
+    @Published private(set) var issuesRefreshRunning = false
+    private var issuesRefreshPending = false
     @Published private(set) var jira = JiraAggregator.unknown
     @Published private(set) var jiraRefreshRunning = false
     private var jiraRefreshPending = false
@@ -104,7 +108,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor in self?.refreshLocal() }
         })
         timers.append(Timer.scheduledTimer(withTimeInterval: PRAggregator.refreshInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.refreshPRs() }
+            Task { @MainActor in await self?.refreshAll() }
         })
         timers.append(Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refreshJira() }
@@ -114,7 +118,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 self?.display.reinitialize()
                 self?.scheduleRender()
-                await self?.refreshPRs()
+                await self?.refreshAll()
                 await self?.refreshJira()
             }
         }
@@ -124,7 +128,7 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.support.removeEndpointIfOwn(ownPid: ownPid) }
         }
         refreshLocal()
-        Task { await refreshPRs() }
+        Task { await refreshAll() }
         Task { await refreshJira() }
 
         // Kein Fenster-Controller hier (status-display#36): `AppModel` ist ein `@StateObject` und wird
@@ -208,7 +212,7 @@ final class AppModel: ObservableObject {
     func dashboard(now: Date) -> Dashboard {
         Dashboard.build(prs: prs, agents: agents, now: now, hosts: settings.hosts, pinned: settings.pinnedRepos,
                         hidden: settings.hiddenRepos, shown: settings.shownRepos,
-                        hostDefaults: settings.hostDefaults)
+                        hostDefaults: settings.hostDefaults, issues: issues)
     }
 
     func regenerateToken() {
@@ -252,6 +256,50 @@ final class AppModel: ObservableObject {
             jira.retain(domains: Set(settings.jiraServers.map(\.domain)))
             scheduleRender()
         } while jiraRefreshPending
+    }
+
+    /// PRs und Issues in einem Zug (Takt, ⌘R, Aufwachen). Erst die PRs, denn deren Repos bestimmen,
+    /// welche Issues zusätzlich gelesen werden.
+    func refreshAll() async {
+        await refreshPRs()
+        await refreshIssues()
+    }
+
+    func refreshIssues() async {
+        guard !issuesRefreshRunning else {
+            issuesRefreshPending = true
+            return
+        }
+        issuesRefreshRunning = true
+        defer { issuesRefreshRunning = false }
+        repeat {
+            issuesRefreshPending = false
+            await runIssueRefresh()
+        } while issuesRefreshPending
+    }
+
+    private func runIssueRefresh() async {
+        let hosts = settings.hosts
+        let service = IssueService(tokens: GHCLITokenProvider(customPath: settings.ghPath))
+        for host in hosts {
+            let repos = IssueAPI.explicitRepos(host: host, pinned: settings.pinnedRepos, shown: settings.shownRepos,
+                                               hidden: settings.hiddenRepos, hostDefaults: settings.hostDefaults,
+                                               prSnapshot: prs.snapshots[host])
+            let ownRepos = RepoSelection.hostDefault(for: host, hostDefaults: settings.hostDefaults) == .normal
+            do {
+                let snapshot = try await service.fetch(host: host, includeOwnRepos: ownRepos, repos: repos)
+                guard settings.hosts.contains(host) else { continue }
+                issues.record(snapshot)
+            } catch let error as GitHubError {
+                guard settings.hosts.contains(host) else { continue }
+                issues.record(error, host: host)
+            } catch {
+                guard settings.hosts.contains(host) else { continue }
+                issues.record(.http(0), host: host)
+            }
+        }
+        issues.retain(hosts: settings.hosts)
+        scheduleRender()
     }
 
     /// Single-flight: läuft bereits ein Refresh, wird nur vorgemerkt statt eines zweiten,
@@ -342,7 +390,8 @@ final class AppModel: ObservableObject {
                                    statusSince: status.since, agents: agents,
                                    prs: prs.zone(now: now, hosts: settings.hosts,
                                                 pinned: settings.pinnedRepos, hidden: settings.hiddenRepos,
-                                                shown: settings.shownRepos, hostDefaults: settings.hostDefaults),
+                                                shown: settings.shownRepos, hostDefaults: settings.hostDefaults,
+                                                questions: issues.questionCounts()),
                                    now: now,
                                    nextMeeting: nextMeeting)
             // Das Board-Fenster zeichnet denselben Zustand selbst in Fenstergröße (status-display#38);
@@ -464,7 +513,7 @@ final class AppModel: ObservableObject {
         }
         if old.brightness != settings.brightness { display.setBrightness(settings.brightness) }
         if old.hosts != settings.hosts || old.ghPath != settings.ghPath {
-            Task { await refreshPRs() }
+            Task { await refreshAll() }
         }
         if old.jiraServers != settings.jiraServers {
             jira.retain(domains: Set(settings.jiraServers.map(\.domain)))
@@ -477,6 +526,8 @@ final class AppModel: ObservableObject {
         if old.pinnedRepos != settings.pinnedRepos || old.hiddenRepos != settings.hiddenRepos
             || old.shownRepos != settings.shownRepos || old.hostDefaults != settings.hostDefaults {
             scheduleRender()
+            // Neu eingeblendete oder angeheftete Repos brauchen ihre Issues (status-display#76).
+            Task { await refreshIssues() }
         }
         if old.boardWindowMode != settings.boardWindowMode {
             // Die Einstellung kommt über ein SwiftUI-Binding (Picker in `SettingsView`). Das Fenster

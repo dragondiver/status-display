@@ -126,7 +126,7 @@ public enum BoardWindowRenderer {
             }
             text(ctx, row.repository, x: l.prRepoX, baseline: baseline, size: F.row, color: c,
                  maxWidth: l.prRepoMaxX - l.prRepoX)
-            rightAligned(ctx, "\(row.toReview)", right: l.prReviewRight, baseline: baseline, size: F.row, bold: true,
+            rightAligned(ctx, "\(row.reviewNumber)", right: l.prReviewRight, baseline: baseline, size: F.row, bold: true,
                          color: row.hasExtraReview ? R.amber : c)
             rightAligned(ctx, "\(row.mine)", right: l.prMineRight, baseline: baseline, size: F.row, bold: true, color: c)
             index += 1

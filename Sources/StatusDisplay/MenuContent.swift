@@ -46,7 +46,7 @@ struct MenuContent: View {
                 if let warning = model.prs.snapshots[host]?.warning { Text("\(host): Hinweis: \(warning)") }
                 if let error = model.prs.errors[host] { Text("\(host): \(error.message)") }
             }
-            Button("Aktualisieren") { Task { await model.refreshPRs() } }
+            Button("Aktualisieren") { Task { await model.refreshAll() } }
         }
 
         Divider()
@@ -64,9 +64,9 @@ struct MenuContent: View {
 
     @ViewBuilder
     private func repoMenu(_ row: PRRow) -> some View {
-        Menu("\(row.ciFailing ? "● " : "")\(row.repository) – \(row.toReview) zu reviewen · \(row.mine) offen") {
+        Menu("\(row.ciFailing ? "● " : "")\(row.repository) – \(row.toReview) zu reviewen · \(row.mine) offen\(row.questions > 0 ? " · \(row.questions) Fragen" : "")") {
             let pulls = pullRequests(forRepoKey: row.repoKey)
-            if pulls.isEmpty && row.approvedReviews.isEmpty { Text("keine") }
+            if pulls.isEmpty && row.approvedReviews.isEmpty { Text(row.questions > 0 ? "keine PRs" : "keine") }
             ForEach(pulls) { pr in
                 Button(prLabel(pr)) {
                     NSWorkspace.shared.open(pr.url)

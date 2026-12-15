@@ -31,16 +31,18 @@ public enum DashboardSection: Int, CaseIterable, Identifiable, Equatable {
 public enum DashboardUrgency: Int, Comparable, Equatable {
     case extraRequest = 0
     case agentWaiting = 1
+    /// Offene Frage: Issue mit dem Label `question` (status-display#76).
+    case question = 2
     /// Eigener PR mit roter CI (Nicht-Draft) oder angeforderten Änderungen.
-    case ownActionNeeded = 2
-    case agentError = 3
-    case codeOwnerRequest = 4
-    case ownPR = 5
-    case agentRunning = 6
-    case agentStale = 7
-    case agentDone = 8
+    case ownActionNeeded = 3
+    case agentError = 4
+    case codeOwnerRequest = 5
+    case ownPR = 6
+    case agentRunning = 7
+    case agentStale = 8
+    case agentDone = 9
     /// Code-Owner-Anfrage, die schon ein anderer erledigt hat (`needsMyReview == false`).
-    case alreadyReviewed = 9
+    case alreadyReviewed = 10
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
@@ -50,6 +52,7 @@ public enum DashboardUrgency: Int, Comparable, Equatable {
 public enum DashboardTag: String, Equatable, CaseIterable {
     case extra, codeOwner, ciFailing, changesRequested, conflict, draft
     case agentWaiting, agentError, agentStale
+    case question
 
     public var label: String {
         switch self {
@@ -62,6 +65,7 @@ public enum DashboardTag: String, Equatable, CaseIterable {
         case .agentWaiting: return "wartet"
         case .agentError: return "Fehler"
         case .agentStale: return "unklar"
+        case .question: return "Frage"
         }
     }
 }
@@ -77,6 +81,8 @@ public struct DashboardItem: Identifiable, Equatable {
         /// `repoKey` ist `host/owner/name`; `isMine` unterscheidet eigene PRs von Review-Anfragen.
         case pullRequest(PullRequest, repoKey: String, isMine: Bool)
         case agent(AgentActivity)
+        /// Offene Frage (Label `question`) unter „Wartet auf dich“ (status-display#76).
+        case issue(RepoIssue)
     }
 
     public let subject: Subject
@@ -91,6 +97,7 @@ public struct DashboardItem: Identifiable, Equatable {
         switch subject {
         case .pullRequest(let pr, _, let isMine): return (isMine ? "mine:" : "review:") + pr.id
         case .agent(let a): return "agent:" + a.id
+        case .issue(let i): return "issue:" + i.id
         }
     }
 
@@ -99,23 +106,30 @@ public struct DashboardItem: Identifiable, Equatable {
         switch subject {
         case .pullRequest(let pr, _, _): return pr.createdAt
         case .agent(let a): return a.since
+        case .issue(let i): return i.createdAt
         }
     }
 
     public var repoKey: String? {
-        if case .pullRequest(_, let key, _) = subject { return key }
-        return nil
+        switch subject {
+        case .pullRequest(_, let key, _): return key
+        case .issue(let i): return i.repoKey
+        case .agent: return nil
+        }
     }
 
     public var url: URL? {
         switch subject {
         case .pullRequest(let pr, _, _): return pr.url
         case .agent(let a): return a.url
+        case .issue(let i): return i.url
         }
     }
 
-    /// Orange Markierung: Extra-Anfrage oder wartender Agent.
-    public var isWaitingForMe: Bool { urgency == .extraRequest || urgency == .agentWaiting }
+    /// Orange Markierung: Extra-Anfrage, wartender Agent oder offene Frage.
+    public var isWaitingForMe: Bool {
+        urgency == .extraRequest || urgency == .agentWaiting || urgency == .question
+    }
 
     /// Farbe des Zustandspunkts vor einem Eintrag – Liste, Detail und die Agenten-Zeilen der
     /// Seitenleiste (status-display#39) nutzen dieselbe Regel, statt sie je Ansicht zu wiederholen.
@@ -148,10 +162,13 @@ public struct DashboardRepo: Identifiable, Equatable {
     public let count: Int
     /// Mindestens einer davon steht unter „Wartet auf dich“ – Zähler orange.
     public let hasWaiting: Bool
+    /// Offene Issues in diesem Repo (status-display#76).
+    public let issueCount: Int
     public var id: String { repoKey }
 
-    public init(repoKey: String, name: String, count: Int, hasWaiting: Bool) {
+    public init(repoKey: String, name: String, count: Int, hasWaiting: Bool, issueCount: Int = 0) {
         self.repoKey = repoKey; self.name = name; self.count = count; self.hasWaiting = hasWaiting
+        self.issueCount = issueCount
     }
 }
 
@@ -187,6 +204,14 @@ public struct Dashboard: Equatable {
     public let approved: [DashboardItem]
     public let hiddenReviews: [DashboardItem]
     public let repos: [DashboardRepo]
+    /// Offene Issues aller sichtbaren Repos (ohne ausgeblendete), nach `repoKey` und Nummer.
+    public let issues: [RepoIssue]
+    /// Board-Links je Host, falls das Board gelesen wurde.
+    public let boardURLs: [String: URL]
+    /// Hosts, deren Issues nach Board-Spalte gruppiert werden; alle anderen nach Label.
+    public let boardHosts: Set<String>
+    /// Zeilen für die Fußzeile: Abruffehler, fehlendes Recht `read:project`, Teilfehler.
+    public let issueFooterLines: [String]
     /// Mindestens ein Host hat schon einmal erfolgreich geantwortet.
     public let hasPRData: Bool
     public let isStale: Bool
@@ -203,6 +228,15 @@ public struct Dashboard: Equatable {
 
     /// Der einzelne Agent für die Detailansicht eines Agenten-Eintrags der Seitenleiste
     /// (status-display#39). `nil`, wenn er inzwischen verschwunden ist (z. B. TTL abgelaufen).
+    /// Die Issues eines Repos, gruppiert nach Board-Spalte oder – ohne Board – nach Label.
+    public func issueListing(inRepo repoKey: String) -> IssueListing {
+        let inRepo = issues.filter { $0.repoKey == repoKey }
+        let host = inRepo.first?.host ?? RepoSelection.host(ofKey: repoKey) ?? ""
+        return IssueListing.build(inRepo, useBoard: boardHosts.contains(host))
+    }
+
+    public func issue(id: String) -> RepoIssue? { issues.first { $0.id == id } }
+
     public func agentItem(id: String) -> DashboardItem? { agents.first { $0.id == id } }
 
     public func count(_ section: DashboardSection) -> Int { items(in: section).count }
@@ -212,7 +246,10 @@ public struct Dashboard: Equatable {
     public func items(inRepo repoKey: String) -> [DashboardItem] {
         var seen = Set<String>()
         return (waiting + codeOwner + mine)
-            .filter { $0.repoKey == repoKey && seen.insert($0.id).inserted }
+            .filter { item in
+                if case .issue = item.subject { return false }
+                return item.repoKey == repoKey && seen.insert(item.id).inserted
+            }
             .sorted(by: DashboardItem.precedes)
     }
 
@@ -239,9 +276,10 @@ public struct Dashboard: Equatable {
 
     public static func build(prs: PRAggregator, agents: [AgentActivity], now: Date, hosts: [String],
                              pinned: [String] = [], hidden: [String] = [], shown: [String] = [],
-                             hostDefaults: [String: RepoDefault] = [:]) -> Dashboard {
+                             hostDefaults: [String: RepoDefault] = [:],
+                             issues issueData: IssueAggregator = IssueAggregator()) -> Dashboard {
         let zone = prs.zone(now: now, hosts: hosts, pinned: pinned, hidden: hidden, shown: shown,
-                            hostDefaults: hostDefaults)
+                            hostDefaults: hostDefaults, questions: issueData.questionCounts())
         func isHidden(_ key: String) -> Bool {
             PRAggregator.isHidden(repoKey: key, pinned: pinned, hidden: hidden, shown: shown,
                                   hostDefaults: hostDefaults)
@@ -284,6 +322,20 @@ public struct Dashboard: Equatable {
         let agentItems = agents.map(agentItem)
         waiting += agentItems.filter { $0.urgency == .agentWaiting }
 
+        // Issues: ausgeblendete Repos fehlen wie bei den PRs. Fragen (Label `question`) stehen unter
+        // „Wartet auf dich“ (Entscheidung Florian, 15.12.2026, status-display#76).
+        let visibleIssues = issueData.allIssues.filter { !isHidden($0.repoKey) }
+        let questionItems = visibleIssues.filter(\.isQuestion).map { issue in
+            DashboardItem(subject: .issue(issue), urgency: .question, tags: [.question])
+        }
+        waiting += questionItems
+        var boardURLs: [String: URL] = [:]
+        var boardHosts = Set<String>()
+        for host in issueData.snapshots.keys where issueData.usesBoard(host: host) {
+            boardHosts.insert(host)
+            boardURLs[host] = issueData.boardURL(host: host)
+        }
+
         waiting.sort(by: DashboardItem.precedes)
         codeOwner.sort(by: DashboardItem.precedes)
         mine.sort(by: DashboardItem.precedes)
@@ -293,18 +345,39 @@ public struct Dashboard: Equatable {
 
         let partial = Dashboard(waiting: waiting, codeOwner: codeOwner, mine: mine, agents: sortedAgents,
                                 approved: approved, hiddenReviews: hiddenReviews, repos: [],
+                                issues: visibleIssues, boardURLs: boardURLs, boardHosts: boardHosts,
+                                issueFooterLines: issueData.footerLines(hosts: hosts),
                                 hasPRData: !prs.snapshots.isEmpty, isStale: zone.isStale,
                                 lastSuccess: zone.lastSuccess)
         // Repo-Zeilen in der Reihenfolge und Auswahl der PR-Tabelle (Board/Menü), damit alle drei
         // Ansichten dieselben Repos zeigen.
         let waitingIDs = Set(waiting.map(\.id))
-        let repos = zone.rows.map { row -> DashboardRepo in
+        var issueCounts: [String: Int] = [:]
+        for issue in visibleIssues { issueCounts[issue.repoKey, default: 0] += 1 }
+        let questionRepos = Set(questionItems.compactMap(\.repoKey))
+        // Nur im Dashboard: ein Repo ohne offene PRs und ohne offene Issues steht nicht in der
+        // Seitenleiste, auch nicht angeheftet (Entscheidung Florian, 15.12.2026, status-display#76).
+        // Die Tabelle auf dem AKP02 (`zone.rows`) behält angeheftete Repos mit 0/0.
+        var repos = zone.rows.filter { row in
+            !partial.items(inRepo: row.repoKey).isEmpty || !row.approvedReviews.isEmpty
+                || (issueCounts[row.repoKey] ?? 0) > 0
+        }.map { row -> DashboardRepo in
             let items = partial.items(inRepo: row.repoKey)
             return DashboardRepo(repoKey: row.repoKey, name: row.repository, count: items.count,
-                                 hasWaiting: items.contains { waitingIDs.contains($0.id) })
+                                 hasWaiting: items.contains { waitingIDs.contains($0.id) }
+                                     || questionRepos.contains(row.repoKey),
+                                 issueCount: issueCounts[row.repoKey] ?? 0)
+        }
+        // Repos, die nur offene Issues haben, stehen hinter den Repos mit PRs.
+        let known = Set(repos.map(\.repoKey))
+        for key in issueCounts.keys.sorted() where !known.contains(key) {
+            repos.append(DashboardRepo(repoKey: key, name: RepoSelection.shortName(ofKey: key), count: 0,
+                                       hasWaiting: questionRepos.contains(key), issueCount: issueCounts[key] ?? 0))
         }
         return Dashboard(waiting: waiting, codeOwner: codeOwner, mine: mine, agents: sortedAgents,
                          approved: approved, hiddenReviews: hiddenReviews, repos: repos,
+                         issues: visibleIssues, boardURLs: boardURLs, boardHosts: boardHosts,
+                         issueFooterLines: issueData.footerLines(hosts: hosts),
                          hasPRData: partial.hasPRData, isStale: partial.isStale, lastSuccess: partial.lastSuccess)
     }
 

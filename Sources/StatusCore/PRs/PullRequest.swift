@@ -139,6 +139,8 @@ public enum GitHubError: Error, Equatable {
     case graphql(String)
     case decoding
     case ghTimeout
+    /// Dem Token fehlt ein Recht (z. B. `read:project` fürs Board, status-display#76).
+    case missingScope(String)
 
     public var message: String {
         switch self {
@@ -150,6 +152,7 @@ public enum GitHubError: Error, Equatable {
         case .graphql(let m): return "GitHub: \(m)"
         case .decoding: return "unerwartete Antwort"
         case .ghTimeout: return "gh antwortet nicht (Zeitüberschreitung)"
+        case .missingScope(let scope): return "Token ohne Recht \(scope): gh auth refresh -s \(scope)"
         }
     }
 }
