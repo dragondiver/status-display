@@ -191,9 +191,11 @@ final class DashboardTests: XCTestCase {
         XCTAssertEqual(numbers(d.items(inRepo: "github.com/acme/api")), ["r1", "m10"])
     }
 
-    func testPinnedRepoWithoutPRsAppearsWithZero() {
+    /// Seit status-display#76 (Entscheidung Florian, 15.12.2026): angeheftet ohne PRs und Issues
+    /// steht nicht in der Seitenleiste; die Display-Tabelle behält die Zeile (siehe IssueTests).
+    func testPinnedRepoWithoutPRsOrIssuesIsNotInSidebar() {
         let d = build(pinned: ["github.com/acme/quiet"])
-        XCTAssertEqual(d.repos, [DashboardRepo(repoKey: "github.com/acme/quiet", name: "quiet", count: 0, hasWaiting: false)])
+        XCTAssertTrue(d.repos.isEmpty)
     }
 
     func testHiddenReposAreExcludedButReviewsCollected() {

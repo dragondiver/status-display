@@ -259,6 +259,25 @@ final class IssueTests: XCTestCase {
         XCTAssertTrue(d.items(inRepo: "github.com/o/rundfunk").isEmpty)
     }
 
+    func testPinnedEmptyRepoIsNotInSidebarButStaysOnDisplay() {
+        var p = PRAggregator()
+        p.record(PRSnapshot(host: gh, toReview: [], mine: [pr(10, repo: "o/withprs")], fetchedAt: t0))
+        let pinned = ["github.com/o/empty"]
+        let d = Dashboard.build(prs: p, agents: [], now: t0, hosts: [gh], pinned: pinned)
+        XCTAssertEqual(d.repos.map(\.name), ["withprs"])
+        let zone = p.zone(now: t0, hosts: [gh], pinned: pinned)
+        XCTAssertTrue(zone.rows.contains { $0.repository == "empty" })
+    }
+
+    func testServiceWarnsWhenBoardHasTooManyPages() async throws {
+        let more = boardJSON(items: card("https://github.com/o/a/issues/1", status: "Ready"), next: true)
+        let fake = FakeTransport(issues: [onePage(1, next: false)]) { _ in .success(more) }
+        let snap = try await IssueService(tokens: StaticTokens(), transport: fake)
+            .fetch(host: gh, includeOwnRepos: true, repos: [], now: t0)
+        XCTAssertEqual(fake.boardCalls, IssueAPI.maxBoardPages)
+        XCTAssertTrue(snap.warnings.contains { $0.contains("Board hat mehr als") })
+    }
+
     func testHiddenReposHaveNoIssuesNorQuestions() {
         let d = build(issues: [issue(1, labels: ["question"]), issue(2, repo: "o/shown")],
                       hidden: ["github.com/o/rundfunk"])

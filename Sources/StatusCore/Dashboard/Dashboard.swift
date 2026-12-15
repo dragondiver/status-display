@@ -355,7 +355,13 @@ public struct Dashboard: Equatable {
         var issueCounts: [String: Int] = [:]
         for issue in visibleIssues { issueCounts[issue.repoKey, default: 0] += 1 }
         let questionRepos = Set(questionItems.compactMap(\.repoKey))
-        var repos = zone.rows.map { row -> DashboardRepo in
+        // Nur im Dashboard: ein Repo ohne offene PRs und ohne offene Issues steht nicht in der
+        // Seitenleiste, auch nicht angeheftet (Entscheidung Florian, 15.12.2026, status-display#76).
+        // Die Tabelle auf dem AKP02 (`zone.rows`) behält angeheftete Repos mit 0/0.
+        var repos = zone.rows.filter { row in
+            !partial.items(inRepo: row.repoKey).isEmpty || !row.approvedReviews.isEmpty
+                || (issueCounts[row.repoKey] ?? 0) > 0
+        }.map { row -> DashboardRepo in
             let items = partial.items(inRepo: row.repoKey)
             return DashboardRepo(repoKey: row.repoKey, name: row.repository, count: items.count,
                                  hasWaiting: items.contains { waitingIDs.contains($0.id) }

@@ -44,7 +44,9 @@ zeigt die App ein Dock-Symbol. Designgrundlage: `PRODUCT.md` und
 ### Issues
 
 Neben jedem Repo stehen zwei Zahlen: offene PRs · offene Issues. Es erscheinen die Repos aus der
-Repo-Auswahl ohne die ausgeblendeten, wenn sie PRs oder Issues haben. Ein Klick auf ein Repo zeigt
+Repo-Auswahl ohne die ausgeblendeten, wenn sie offene PRs oder Issues haben; ein angeheftetes Repo
+ohne beides fehlt hier (auf dem AKP02 bleibt es stehen). Issues aus Repos fremder Organisationen
+liest die App nur, wenn das Repo angeheftet oder eingeblendet ist oder PRs hat. Ein Klick auf ein Repo zeigt
 oben den Umschalter `PRs | Issues`.
 
 Auf github.com sind die Issues nach der Spalte im Board „Development“ gruppiert (In Progress, Ready,

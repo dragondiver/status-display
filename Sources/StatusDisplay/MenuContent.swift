@@ -46,7 +46,7 @@ struct MenuContent: View {
                 if let warning = model.prs.snapshots[host]?.warning { Text("\(host): Hinweis: \(warning)") }
                 if let error = model.prs.errors[host] { Text("\(host): \(error.message)") }
             }
-            Button("Aktualisieren") { Task { await model.refreshPRs() } }
+            Button("Aktualisieren") { Task { await model.refreshAll() } }
         }
 
         Divider()
