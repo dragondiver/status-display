@@ -54,8 +54,13 @@ public struct PRAggregator {
     /// `PRRow.hasExtraReview` markiert eine Zeile, sobald mindestens einer der gezählten
     /// Review-Requests eine Extra-Anfrage (`hasExtraRequestForMe`) ist – der Renderer färbt die
     /// Review-Zahl dann orange, ebenso `hiddenReviews`-Konsumenten für die Hinweiszeile.
+    ///
+    /// `questions` zählt offene Fragen (Issues mit Label `question`) je `repoKey`; sie erzeugen bei
+    /// Bedarf eine Zeile, zählen in `PRRow.reviewNumber` und färben die Zahl orange (Entscheidung
+    /// Florian, 15.12.2026, status-display#76). Ausgeblendete Repos fallen wie bei PRs weg.
     public func zone(now: Date, hosts: [String], pinned: [String] = [], hidden: [String] = [],
-                     shown: [String] = [], hostDefaults: [String: RepoDefault] = [:]) -> PRZone {
+                     shown: [String] = [], hostDefaults: [String: RepoDefault] = [:],
+                     questions: [String: Int] = [:]) -> PRZone {
         let all = Array(snapshots.values)
         guard let oldest = all.map(\.fetchedAt).min() else { return .unknown }
         let missingHost = hosts.contains { snapshots[$0] == nil }
@@ -89,6 +94,13 @@ public struct PRAggregator {
             }
         }
 
+        var questionsByKey: [String: Int] = [:]
+        for (key, count) in questions where count > 0 {
+            guard let repository = Self.repository(forKey: key) else { continue }
+            if acc[key] == nil { acc[key] = Acc(repository: repository) }
+            questionsByKey[key] = count
+        }
+
         let pinnedSet = Set(pinned)
         for key in pinnedSet where acc[key] == nil {
             guard let repository = Self.repository(forKey: key) else { continue }
@@ -116,7 +128,7 @@ public struct PRAggregator {
             let approved = (approvedByKey[key] ?? []).sorted { $0.number < $1.number }
             return PRRow(repoKey: key, repository: Self.shortName(a.repository),
                         toReview: a.toReview, mine: a.mine, ciFailing: a.ciFailing, approvedReviews: approved,
-                        hasExtraReview: a.hasExtraReview)
+                        hasExtraReview: a.hasExtraReview, questions: questionsByKey[key] ?? 0)
         }
         let sorted = rows.sorted { lhs, rhs in
             let l = group(lhs, pinned: pinnedSet), r = group(rhs, pinned: pinnedSet)
@@ -141,7 +153,7 @@ public struct PRAggregator {
     }
 
     private func group(_ row: PRRow, pinned: Set<String>) -> Int {
-        if row.toReview > 0 { return 0 }
+        if row.reviewNumber > 0 { return 0 }
         if pinned.contains(row.repoKey) { return 1 }
         return 2
     }

@@ -93,4 +93,15 @@ public enum RepoSelection {
         let rest = String(key.dropFirst(prefix.count))
         return rest.isEmpty ? nil : rest
     }
+
+    /// `host/owner/name` -> `host`.
+    public static func host(ofKey key: String) -> String? {
+        guard let slash = key.firstIndex(of: "/") else { return nil }
+        return String(key[..<slash])
+    }
+
+    /// `host/owner/name` -> `name`.
+    public static func shortName(ofKey key: String) -> String {
+        key.split(separator: "/").last.map(String.init) ?? key
+    }
 }

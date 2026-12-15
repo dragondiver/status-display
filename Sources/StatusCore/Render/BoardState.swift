@@ -21,14 +21,20 @@ public struct PRRow: Equatable, Identifiable {
     /// Review-Zahl dieser Zeile dann orange statt weiß/grau (Entscheidung Florian, 28.09.2026,
     /// status-display#21).
     public let hasExtraReview: Bool
+    /// Offene Fragen (Issues mit Label `question`) in diesem Repo (status-display#76). Sie zählen
+    /// in die Review-Zahl der Zeile und färben sie orange, siehe `reviewNumber`.
+    public let questions: Int
     public var id: String { repoKey }
+    /// Die Zahl in der Spalte „Review“ auf dem AKP02 und im Board-Fenster: Reviews plus Fragen.
+    public var reviewNumber: Int { toReview + questions }
 
     public init(repoKey: String, repository: String, toReview: Int, mine: Int, ciFailing: Bool,
-               approvedReviews: [PullRequest] = [], hasExtraReview: Bool = false) {
+               approvedReviews: [PullRequest] = [], hasExtraReview: Bool = false, questions: Int = 0) {
         self.repoKey = repoKey; self.repository = repository
         self.toReview = toReview; self.mine = mine; self.ciFailing = ciFailing
         self.approvedReviews = approvedReviews
-        self.hasExtraReview = hasExtraReview
+        self.hasExtraReview = hasExtraReview || questions > 0
+        self.questions = questions
     }
 }
 

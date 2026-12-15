@@ -119,7 +119,7 @@ public enum BoardRenderer {
                  size: 38, color: c)
             // Extra-Anfrage an mich in diesem Repo: Review-Zahl orange statt weiß/grau (Entscheidung
             // Florian, 28.09.2026, status-display#21).
-            text(ctx, "\(row.toReview)", x: x0 + prToReviewColumn, baseline: baseline, size: 38, bold: true,
+            text(ctx, "\(row.reviewNumber)", x: x0 + prToReviewColumn, baseline: baseline, size: 38, bold: true,
                  color: row.hasExtraReview ? amber : c)
             text(ctx, "\(row.mine)", x: x0 + prMineColumn, baseline: baseline, size: 38, bold: true, color: c)
             baseline += 55

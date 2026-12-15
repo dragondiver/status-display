@@ -35,6 +35,7 @@ final class DashboardTests: XCTestCase {
             switch item.subject {
             case .pullRequest(let p, _, let isMine): return (isMine ? "m" : "r") + "\(p.number)"
             case .agent(let a): return a.id
+            case .issue(let i): return "i\(i.number)"
             }
         }
     }

@@ -20,7 +20,11 @@ struct DashboardView: View {
         case jiraProject(String)   // projectKey
     }
 
+    /// Umschalter in der Listenspalte eines Repos (status-display#76).
+    enum RepoTab: Hashable { case prs, issues }
+
     @State private var sidebar: SidebarSelection? = .section(.waiting)
+    @State private var repoTab: RepoTab = .prs
     @State private var selectedItemID: String?
     @State private var now = Date()
     private let clock = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
@@ -38,6 +42,19 @@ struct DashboardView: View {
                 JiraDashboardList(jira: model.jira, projectKey: key,
                                   selectedIssueID: $selectedItemID)
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
+            } else if case .repo(let key)? = sidebar {
+                VStack(spacing: 0) {
+                    repoPicker(dashboard, key: key)
+                    if repoTab == .issues {
+                        IssueList(listing: dashboard.issueListing(inRepo: key), now: now,
+                                  selectedItemID: $selectedItemID, open: openURL)
+                    } else {
+                        DashboardList(dashboard: dashboard, selection: sidebar, items: items, now: now,
+                                      selectedItemID: $selectedItemID, open: open)
+                    }
+                }
+                .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
+                .safeAreaInset(edge: .bottom) { footer(dashboard) }
             } else {
                 DashboardList(dashboard: dashboard, selection: sidebar, items: items, now: now,
                               selectedItemID: $selectedItemID, open: open)
@@ -49,8 +66,13 @@ struct DashboardView: View {
                let issueID = selectedItemID,
                let issue = model.jira.allIssues.first(where: { $0.id == issueID }) {
                 JiraDashboardDetail(issue: issue)
+            } else if case .repo? = sidebar, repoTab == .issues,
+                      let issue = dashboard.issues.first(where: { $0.id == selectedItemID }) {
+                IssueDetail(issue: issue, boardURL: dashboard.boardURLs[issue.host], now: now, open: openURL)
             } else if let item = items.first(where: { $0.id == selectedItemID }) {
-                DashboardDetail(item: item, now: now, open: open, dismissAgent: model.dismissAgent)
+                DashboardDetail(item: item, now: now, open: open, dismissAgent: model.dismissAgent,
+                                boardURL: item.repoKey.flatMap { RepoSelection.host(ofKey: $0) }
+                                    .flatMap { dashboard.boardURLs[$0] })
             } else {
                 Text("Nichts ausgewählt")
                     .foregroundStyle(.secondary)
@@ -59,15 +81,15 @@ struct DashboardView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                if model.prsRefreshRunning {
+                if model.prsRefreshRunning || model.issuesRefreshRunning {
                     ProgressView().controlSize(.small)
                 }
                 Button {
-                    Task { await model.refreshPRs() }
+                    Task { await model.refreshAll() }
                 } label: {
                     Label("Aktualisieren", systemImage: "arrow.clockwise")
                 }
-                .help("PRs aktualisieren (⌘R)")
+                .help("PRs und Issues aktualisieren (⌘R)")
                 .keyboardShortcut("r", modifiers: .command)
                 if model.settings.jiraConfigured {
                     if model.jiraRefreshRunning {
@@ -94,14 +116,22 @@ struct DashboardView: View {
         }
         .background { sectionShortcuts }
         .onReceive(clock) { now = $0 }
-        .onChange(of: sidebar) { selectedItemID = nil }
+        .onChange(of: sidebar) {
+            selectedItemID = nil
+            // Ein Repo ohne PRs, aber mit Issues öffnet gleich auf „Issues“.
+            if case .repo(let key)? = sidebar {
+                let d = model.dashboard(now: now)
+                repoTab = d.items(inRepo: key).isEmpty && !d.issueListing(inRepo: key).groups.isEmpty ? .issues : .prs
+            }
+        }
+        .onChange(of: repoTab) { selectedItemID = nil }
         .frame(minWidth: 760, minHeight: 420)
     }
 
     private func listItems(_ dashboard: Dashboard) -> [DashboardItem] {
         switch sidebar {
         case .section(let section)?: return dashboard.items(in: section)
-        case .repo(let key)?: return dashboard.items(inRepo: key)
+        case .repo(let key)?: return repoTab == .prs ? dashboard.items(inRepo: key) : []
         case .hidden?: return dashboard.hiddenReviews
         case .agent(let id)?: return dashboard.agentItem(id: id).map { [$0] } ?? []
         case .jiraProject?: return []   // Jira-Inhalt direkt in content-Spalte gerendert
@@ -122,10 +152,27 @@ struct DashboardView: View {
         .accessibilityHidden(true)
     }
 
+    /// `PRs | Issues` mit beiden Zahlen (status-display#76).
+    private func repoPicker(_ dashboard: Dashboard, key: String) -> some View {
+        let prCount = dashboard.items(inRepo: key).count
+        let issueCount = dashboard.issueListing(inRepo: key).total
+        return Picker("Ansicht", selection: $repoTab) {
+            Text("PRs \(prCount)").tag(RepoTab.prs)
+            Text("Issues \(issueCount)").tag(RepoTab.issues)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
     private func footer(_ dashboard: Dashboard) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(standText(dashboard))
                 .foregroundStyle(dashboard.isStale ? Color.orange : Color.secondary)
+            ForEach(dashboard.issueFooterLines, id: \.self) { line in
+                Text(line).foregroundStyle(.secondary)
+            }
             ForEach(model.settings.hosts, id: \.self) { host in
                 if let error = model.prs.errors[host] {
                     Text("\(host): \(error.message)").foregroundStyle(.secondary)
@@ -135,7 +182,7 @@ struct DashboardView: View {
             }
         }
         .font(.caption)
-        .lineLimit(2)
+        .lineLimit(3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -153,6 +200,8 @@ struct DashboardView: View {
         guard let url = item.url else { return }
         NSWorkspace.shared.open(url)
     }
+
+    private func openURL(_ url: URL) { NSWorkspace.shared.open(url) }
 }
 
 // MARK: - Sidebar
@@ -182,7 +231,8 @@ private struct DashboardSidebar: View {
             if !dashboard.repos.isEmpty {
                 Section("Repos") {
                     ForEach(dashboard.repos) { repo in
-                        SidebarRow(title: repo.name, count: repo.count, waiting: repo.hasWaiting)
+                        SidebarRow(title: repo.name, count: repo.count, secondCount: repo.issueCount,
+                                   waiting: repo.hasWaiting)
                             .help(repo.repoKey)
                             .tag(DashboardView.SidebarSelection.repo(repo.repoKey))
                     }
@@ -272,6 +322,8 @@ private struct AgentSidebarRow: View {
 private struct SidebarRow: View {
     let title: String
     let count: Int
+    /// Zweite Zahl hinter dem Punkt (offene Issues), nur bei Repos (status-display#76).
+    var secondCount: Int?
     /// Etwas davon wartet auf dich: Zähler orange, fett und mit Sanduhr – nicht nur Farbe.
     let waiting: Bool
 
@@ -285,7 +337,7 @@ private struct SidebarRow: View {
                     .foregroundStyle(.orange)
                     .accessibilityLabel("wartet auf dich")
             }
-            Text("\(count)")
+            Text(secondCount.map { "\(count) · \($0)" } ?? "\(count)")
                 .monospacedDigit()
                 .fontWeight(waiting ? .semibold : .regular)
                 .foregroundStyle(waiting ? Color.orange : Color.secondary)
@@ -380,6 +432,7 @@ private struct DashboardRow: View {
         switch item.subject {
         case .pullRequest(let pr, _, _): return "\(shortRepo(pr.repository)) #\(pr.number)"
         case .agent(let agent): return "Agent \(agent.name)"
+        case .issue(let issue): return "\(shortRepo(issue.repository)) #\(issue.number)"
         }
     }
 
@@ -390,6 +443,7 @@ private struct DashboardRow: View {
             let label = BoardText.agentLabel(agent, now: now)
             guard let detail = agent.detail, !detail.isEmpty else { return label }
             return "\(label): \(detail)"
+        case .issue(let issue): return issue.title
         }
     }
 }
@@ -413,7 +467,7 @@ private struct TagLabel: View {
 
     private var tint: Color {
         switch tag {
-        case .extra, .agentWaiting, .changesRequested: return .orange
+        case .extra, .agentWaiting, .changesRequested, .question: return .orange
         case .ciFailing, .agentError: return .red
         case .codeOwner, .conflict, .draft, .agentStale: return .secondary
         }
@@ -427,11 +481,22 @@ private struct DashboardDetail: View {
     let now: Date
     let open: (DashboardItem) -> Void
     let dismissAgent: (String) -> Void
+    var boardURL: URL?
 
     var body: some View {
+        if case .issue(let issue) = item.subject {
+            IssueDetail(issue: issue, boardURL: boardURL, now: now, open: { NSWorkspace.shared.open($0) })
+        } else {
+            prOrAgentBody
+        }
+    }
+
+    private var prOrAgentBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 switch item.subject {
+                case .issue:
+                    EmptyView()
                 case .pullRequest(let pr, _, let isMine):
                     pullRequestDetail(pr, isMine: isMine)
                 case .agent(let agent):
@@ -606,6 +671,148 @@ private struct AgentBranchText: View {
                 let path = path
                 branch = await Task.detached(priority: .userInitiated) { GitBranch.read(path: path) }.value
             }
+    }
+}
+
+// MARK: - Issues (status-display#76)
+
+private struct IssueList: View {
+    let listing: IssueListing
+    let now: Date
+    @Binding var selectedItemID: String?
+    let open: (URL) -> Void
+    @State private var collapsedOpen = false
+
+    var body: some View {
+        if listing.total == 0 {
+            Text("Keine offenen Issues.")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List(selection: $selectedItemID) {
+                ForEach(listing.groups) { group in
+                    Section("\(group.title) \(group.issues.count)") {
+                        ForEach(group.issues) { IssueRow(issue: $0, showAutonomy: listing.mode == .board).tag($0.id) }
+                    }
+                }
+                if !listing.collapsed.isEmpty {
+                    DisclosureGroup(isExpanded: $collapsedOpen) {
+                        ForEach(listing.collapsed) { group in
+                            Text("\(group.title) \(group.issues.count)")
+                                .font(.callout.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            ForEach(group.issues) { IssueRow(issue: $0, showAutonomy: true).tag($0.id) }
+                        }
+                    } label: {
+                        Text(listing.collapsedSummary).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .contextMenu(forSelectionType: String.self) { _ in
+                EmptyView()
+            } primaryAction: { ids in
+                for group in listing.groups + listing.collapsed {
+                    for issue in group.issues where ids.contains(issue.id) { open(issue.url) }
+                }
+            }
+        }
+    }
+}
+
+/// Zeile: Nummer und Titel, darunter Autonomy, rechts Priority. Fragen orange mit Etikett „Frage“.
+private struct IssueRow: View {
+    let issue: RepoIssue
+    let showAutonomy: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle()
+                .fill(issue.isQuestion ? Color.orange : Color.secondary.opacity(0.5))
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    if issue.isQuestion { TagLabel(tag: .question) }
+                    Text("#\(issue.number) \(issue.title)").lineLimit(1)
+                }
+                if showAutonomy, let autonomy = issue.board?.autonomy {
+                    Text(autonomy).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            if let priority = issue.board?.priority {
+                Text(priority).font(.callout).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+private struct IssueDetail: View {
+    let issue: RepoIssue
+    let boardURL: URL?
+    let now: Date
+    let open: (URL) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(issue.repository) · #\(issue.number)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Text(issue.title)
+                        .font(.title3.weight(.semibold))
+                        .textSelection(.enabled)
+                }
+                if issue.isQuestion {
+                    HStack(spacing: 4) {
+                        TagLabel(tag: .question)
+                        Text("wartet auf deine Antwort")
+                    }
+                }
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 8) {
+                    row("Board-Spalte", issue.board?.status ?? "–")
+                    row("Autonomy", issue.board?.autonomy ?? "–")
+                    row("Priority", issue.board?.priority ?? "–")
+                    row("Zugewiesen", issue.assignees.isEmpty ? "–" : issue.assignees.joined(separator: ", "))
+                    GridRow {
+                        label("Verknüpfter PR")
+                        if let pr = issue.linkedPR {
+                            Button("#\(pr.number)") { open(pr.url) }.buttonStyle(.link)
+                        } else {
+                            Text("–")
+                        }
+                    }
+                    if !issue.labels.isEmpty { row("Labels", issue.labels.joined(separator: ", ")) }
+                    if let created = issue.createdAt {
+                        row("Erstellt", DashboardText.longAge(from: created, now: now))
+                    }
+                }
+                .font(.callout)
+                HStack(spacing: 8) {
+                    Button("Auf GitHub öffnen") { open(issue.url) }
+                        .keyboardShortcut(.defaultAction)
+                    if let boardURL {
+                        Button("Im Board öffnen") { open(boardURL) }
+                    }
+                }
+                .padding(.top, 6)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func row(_ name: String, _ value: String) -> some View {
+        GridRow {
+            label(name)
+            Text(value).textSelection(.enabled)
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).foregroundStyle(.secondary).gridColumnAlignment(.leading)
     }
 }
 
