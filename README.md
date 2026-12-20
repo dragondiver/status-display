@@ -23,7 +23,7 @@ The user interface, the code comments and the docs are German. Issues and pull r
 
 The app is signed ad hoc. On another Mac, start it once with a right-click → Open.
 
-## Set up
+## Setup
 
 1. Copy `StatusDisplay.app` to `/Applications` and start it once with a right-click → Open.
 2. Settings → "Allgemein" (General): enter the GitHub hosts (`github.com` and/or a GHE host).
