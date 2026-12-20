@@ -1,103 +1,103 @@
 # status-display
 
-Projektseite (Deutsch und Englisch): <https://dragondiver.github.io/status-display/projekt/>
+[Deutsche Fassung](README.de.md)
 
-Beiträge zum Projekt im Blog: <https://fhuber.com/#p-status-display> (Deutsch), <https://fhuber.com/en/#p-status-display> (English).
+Project page (German and English): <https://dragondiver.github.io/status-display/projekt/>
 
-Menüleisten-App für macOS, die auf dem AJAZZ AKP02 (9,2″, 1920×462) den
-eigenen Arbeitsstatus, laufende Agenten und PRs zeigt.
+Blog posts about the project: <https://fhuber.com/#p-status-display> (German), <https://fhuber.com/en/#p-status-display> (English).
 
-> **English:** macOS menu bar app that shows your work status, running coding agents
-> (Claude Code, Codex, MCP clients) and pull requests on an AJAZZ AKP02 display, or in a
-> window if you don't have one. UI and documentation are in German. MIT licensed.
+A menu bar app for macOS. It shows your own work status, running agents (Claude Code, Codex, MCP clients) and pull requests on an AJAZZ AKP02 (9.2″, 1920×462).
 
-Spec: `docs/superpowers/specs/2026-09-27-status-display-mac-app-design.md`
+Spec (German): `docs/superpowers/specs/2026-09-27-status-display-mac-app-design.md`
 
-## Bauen
+## If you do not have an AJAZZ AKP02
+
+The app also works without the display. As long as no AKP02 is connected, it shows the board in a normal window, the "Board-Fenster". This is the default setting ("Automatisch" under Settings → "Board-Fenster"). You can also choose "Immer" (always) or "Nie" (never), and keep the window on top of other windows. The menu bar item and the dashboard window need no AKP02 either.
+
+The user interface, the code comments and the docs are German. Issues and pull requests in English or German are welcome.
+
+## Build
 
     swift test
     scripts/build.sh      # → build/StatusDisplay.app
 
-Die App ist ad-hoc signiert. Auf einem anderen Mac einmal per Rechtsklick →
-Öffnen starten.
+The app is signed ad hoc. On another Mac, start it once with a right-click → Open.
 
-## Einrichten
+## Set up
 
-1. `StatusDisplay.app` nach `/Applications` kopieren, einmal per Rechtsklick → Öffnen starten.
-2. Einstellungen → Allgemein: GitHub-Hosts eintragen (`github.com` und/oder GHE-Host).
-   Voraussetzung: `gh auth login --hostname <host>`.
-3. Einstellungen → Agenten: Blöcke für Claude Code (`~/.claude/settings.json`),
-   Codex (`~/.codex/hooks.json`) und MCP-Clients kopieren und einfügen. Codex-Hooks sind
-   standardmäßig aktiv; der zusätzliche `~/.codex/config.toml`-Block ist nur nötig, falls eine
-   andere Konfiguration sie zuvor abgeschaltet hat.
-4. Optional: „Bei Anmeldung starten“.
+1. Copy `StatusDisplay.app` to `/Applications` and start it once with a right-click → Open.
+2. Settings → "Allgemein" (General): enter the GitHub hosts (`github.com` and/or a GHE host).
+   Requirement: `gh auth login --hostname <host>`.
+3. Settings → "Agenten" (Agents): copy the blocks for Claude Code (`~/.claude/settings.json`),
+   Codex (`~/.codex/hooks.json`) and MCP clients and paste them into the config files. Codex hooks are
+   on by default. The extra `~/.codex/config.toml` block is only needed if another
+   configuration turned them off before.
+4. Optional: "Bei Anmeldung starten" (start at login).
 
 ## Dashboard
 
-Menü → „Dashboard öffnen“: Fenster mit drei Spalten (Seitenleiste, Liste, Details). Die Seitenleiste
-hat vier Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs, Schon freigegeben. Darunter
-stehen die Repos und im Abschnitt „Agenten“ eine Zeile je Agent. Tastatur: ⌘R aktualisieren,
-⌘1–⌘4 Bereiche, Enter/Doppelklick öffnet den PR. Solange Dashboard- oder Board-Fenster offen ist,
-zeigt die App ein Dock-Symbol. Designgrundlage: `PRODUCT.md` und
-`docs/design/dashboard-prototypen.html` (Entwurf B).
+Menu → "Dashboard öffnen" (open dashboard): a window with three columns (sidebar, list, details). The sidebar
+has four areas: "Wartet auf dich" (waiting for you), "Code-Owner-Reviews", "Deine PRs" (your PRs), "Schon freigegeben" (already approved).
+Below them are the repos, and in the section "Agenten" one row for each agent. Keyboard: ⌘R refresh,
+⌘1–⌘4 areas, Enter or double-click opens the PR. While the dashboard window or the board window is open,
+the app shows a Dock icon. Design basis: `PRODUCT.md` and
+`docs/design/dashboard-prototypen.html` (design B).
 
 ### Issues
 
-Neben jedem Repo stehen zwei Zahlen: offene PRs · offene Issues. Es erscheinen die Repos aus der
-Repo-Auswahl ohne die ausgeblendeten, wenn sie offene PRs oder Issues haben; ein angeheftetes Repo
-ohne beides fehlt hier (auf dem AKP02 bleibt es stehen). Issues aus Repos fremder Organisationen
-liest die App nur, wenn das Repo angeheftet oder eingeblendet ist oder PRs hat. Ein Klick auf ein Repo zeigt
-oben den Umschalter `PRs | Issues`.
+Next to each repo are two numbers: open PRs · open issues. The list shows the repos from the
+repo selection, without the hidden ones, if they have open PRs or issues. A pinned repo
+with neither is missing here (on the AKP02 it stays). The app reads issues from repos of other organisations
+only if the repo is pinned or shown, or has PRs. A click on a repo shows the switch `PRs | Issues`
+at the top.
 
-Auf github.com sind die Issues nach der Spalte im Board „Development“ gruppiert (In Progress, Ready,
-Review, Inbox, Backlog). Watching und Ideas stehen zugeklappt in einer Zeile. Eine Zeile zeigt
-Nummer und Titel, darunter Autonomy, rechts Priority. Rechts im Detail stehen Spalte, Autonomy,
-Priority, Zugewiesene und der verknüpfte PR, dazu die Knöpfe „Auf GitHub öffnen“ und „Im Board öffnen“.
-Fehlt einem Issue die Karte oder die Spalte, steht er unter „ohne Spalte“.
+On github.com the issues are grouped by the column in the board "Development" (In Progress, Ready,
+Review, Inbox, Backlog). Watching and Ideas are collapsed into one row. A row shows
+the number and the title, below it Autonomy, and on the right Priority. On the right of the detail view are the column, Autonomy,
+Priority, the assignees and the linked PR, and the buttons "Auf GitHub öffnen" (open on GitHub) and "Im Board öffnen" (open in the board).
+If an issue has no card or no column, it is listed under "ohne Spalte" (no column).
 
-Issues mit dem Label `question` sind orange und tragen das Etikett „Frage“. Sie stehen unter
-„Wartet auf dich“ und zählen in die orange Review-Zahl, auch auf dem AKP02 und im Board-Fenster.
+Issues with the label `question` are orange and carry the tag "Frage" (question). They are listed under
+"Wartet auf dich" and count in the orange review number, also on the AKP02 and in the board window.
 
-Ohne Board (andere Hosts als github.com) sind die Issues nach Label gruppiert, Issues ohne Label
-unter „ohne Label“. Das Gleiche gilt, wenn dem Token das Recht `read:project` fehlt; dann steht in der
-Fußzeile `gh auth refresh -s read:project`. Fehler beim Abruf stehen ebenfalls in der Fußzeile.
+Without a board (hosts other than github.com), the issues are grouped by label, and issues without a label
+are listed under "ohne Label" (no label). The same applies if the token lacks the `read:project` permission. The
+footer then shows `gh auth refresh -s read:project`. Errors while fetching are also shown in the footer.
 
-Issues und Board kommen im selben Takt wie die PRs (alle 2 Minuten), ⌘R holt beides. Eigene Repos
-liest die App mit einer Suche (`user:@me`), weitere Repos (angeheftet, eingeblendet, mit PRs) über
-`repo:`-Suchen. Das Board „Development“ ist fest eingetragen (`IssueAPI.boardOwner`, `boardNumber`).
+Issues and board come at the same interval as the PRs (every 2 minutes), and ⌘R fetches both. The app reads your own repos
+with one search (`user:@me`), and further repos (pinned, shown, with PRs) with `repo:` searches. The board "Development" is hard-coded (`IssueAPI.boardOwner`, `boardNumber`).
 
-## Schnittstelle
+## Interface
 
-Alle Anfragen gehen an `http://127.0.0.1:47615` mit
+All requests go to `http://127.0.0.1:47615` with
 `Authorization: Bearer <~/Library/Application Support/status-display/token>`.
 
-| Methode | Pfad | Inhalt |
+| Method | Path | Content |
 |---|---|---|
-| GET | `/v1/health` | ohne Token |
-| POST | `/v1/events` | `{"source","session","state","name","project","detail","url","path","prompt"}`, state ∈ running, waiting, done, error, ended; `path` (absolut) und `prompt` zeigt nur das Dashboard |
-| POST | `/v1/status` | `{"preset":"deep-focus","minutes":60}`, minutes optional, gültig ist (0, 1440] |
-| POST | `/mcp` | MCP (Streamable HTTP), Tool `report_status` (optional `path`, absolut) |
+| GET | `/v1/health` | without token |
+| POST | `/v1/events` | `{"source","session","state","name","project","detail","url","path","prompt"}`, state ∈ running, waiting, done, error, ended; only the dashboard shows `path` (absolute) and `prompt` |
+| POST | `/v1/status` | `{"preset":"deep-focus","minutes":60}`, minutes optional, valid is (0, 1440] |
+| POST | `/mcp` | MCP (Streamable HTTP), tool `report_status` (optional `path`, absolute) |
 
-Port (Einstellungen → Agenten) ist frei wählbar zwischen 1024 und 65535; ein GitHub-Host
-wird beim Eintragen normalisiert (Schema `http(s)://` und abschließender `/` entfernt,
-kleingeschrieben).
+The port (Settings → "Agenten") is free to choose between 1024 and 65535. A GitHub host
+is normalised when you enter it (the scheme `http(s)://` and a trailing `/` are removed,
+lower case).
 
-## Unterbefehle
+## Subcommands
 
-    StatusDisplay hook claude-code|codex   # von Hooks aufgerufen, liest stdin
-    StatusDisplay preview board.png        # Beispielbild rendern
-    StatusDisplay preview-window fenster.png 480 110 [--ohne-agenten]  # Board-Fenster in Punktgröße, 2×
-    StatusDisplay display-test             # 15 s Farbfelder aufs Panel
+    StatusDisplay hook claude-code|codex   # called by hooks, reads stdin
+    StatusDisplay preview board.png        # render a sample image
+    StatusDisplay preview-window fenster.png 480 110 [--ohne-agenten]  # board window in point size, 2×
+    StatusDisplay display-test             # 15 s of colour fields on the panel
     StatusDisplay version
 
-Die Hooks rufen die Binary nicht direkt auf, sondern den festen Einstieg
-`~/Library/Application Support/status-display/hook`. Die App schreibt dieses kleine
-Shell-Skript bei jedem Start neu (`exec '<Pfad der Binary>' hook "$@"`), damit ein Umzug
-der App die Einträge in `~/.claude`/`~/.codex` nicht bricht. Den Block zum Kopieren zeigen
-die Einstellungen im Reiter „Agenten“.
+The hooks do not call the binary directly. They call the fixed entry point
+`~/Library/Application Support/status-display/hook`. The app rewrites this small
+shell script at every start (`exec '<path of the binary>' hook "$@"`), so that moving
+the app does not break the entries in `~/.claude`/`~/.codex`. Settings → "Agenten" shows the block to copy.
 
-## Lizenz
+## Licence
 
-MIT, siehe `LICENSE`. Ausgenommen ist `Sources/StatusCore/Display/AKP02Protocol.swift`:
-aus [deonspengler/akp02](https://github.com/deonspengler/akp02) portiert und unter
-MPL-2.0 (siehe Dateikopf). Die ESP32-Firmware liegt in `legacy-esp32/`.
+MIT, see `LICENSE`. The exception is `Sources/StatusCore/Display/AKP02Protocol.swift`:
+it is ported from [deonspengler/akp02](https://github.com/deonspengler/akp02) and licensed under
+MPL-2.0 (see the file header). The ESP32 firmware is in `legacy-esp32/`.
