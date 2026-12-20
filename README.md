@@ -16,7 +16,7 @@ The app also works without the display. As long as no AKP02 is connected, it sho
 
 ## Language
 
-The user interface is available in German and English. It follows the language of macOS: German if macOS is set to German, English for every other language. The labels in this file are the English ones. The code comments and the docs are German. Issues and pull requests in English or German are welcome.
+The user interface is available in German and English. It follows the language list of macOS: macOS takes the first language in your list that the app has. The app has German and English; if neither is in your list, it is English. The labels in this file are the English ones. The code comments and the docs are German. Issues and pull requests in English or German are welcome.
 
 To set the language for this app only, without changing the language of the whole Mac: System Settings → General → Language & Region → Applications, add StatusDisplay, pick a language, and restart the app. The texts of the local server and the MCP tool (`/v1/*`, `/mcp`) are always English.
 
@@ -58,7 +58,7 @@ at the top.
 On github.com the issues are grouped by the column in the board "Development" (In Progress, Ready,
 Review, Inbox, Backlog). Watching and Ideas are collapsed into one row. A row shows
 the number and the title, below it Autonomy, and on the right Priority. On the right of the detail view are the column, Autonomy,
-Priority, the assignees and the linked PR, and the buttons "Open on GitHub" and "Open on Board".
+Priority, the assignees and the linked PR, and the buttons "Open on GitHub" and "Open in Project Board".
 If an issue has no card or no column, it is listed under "no column".
 
 Issues with the label `question` are orange and carry the tag "Question". They are listed under

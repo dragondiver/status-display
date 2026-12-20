@@ -24,7 +24,7 @@
 "%lld fehlgeschlagen" = "%lld failed";
 "%lld grün" = "%lld passing";
 "%lld in ausgeblendeten Repos" = "%lld in hidden repos";
-"%lld offen" = "%lld pending";
+"%lld offen" = "%lld other";
 "%lld rot" = "%lld failing";
 "%lld von %lld grün" = "%lld of %lld passing";
 "%lld zu reviewen · %lld offen" = "%lld to review · %lld open";
@@ -106,7 +106,7 @@
 "Hinzufügen" = "Add";
 "Hook-Einstieg konnte nicht geschrieben werden: %@" = "Could not write hook entry: %@";
 "Host" = "Host";
-"Im Board öffnen" = "Open on Board";
+"Im Board öffnen" = "Open in Project Board";
 "Im Finder zeigen" = "Show in Finder";
 "Immer" = "Always";
 "Immer im Vordergrund" = "Always on top";
@@ -172,8 +172,8 @@
 "Server hinzufügen" = "Add Server";
 "Server: %@" = "Server: %@";
 "Sprint" = "Sprint";
-"Stand %@" = "Updated %@";
-"Start" = "Startup";
+"Stand %@" = "As of %@";
+"Start" = "Launch";
 "Status" = "Status";
 "Status: %@" = "Status: %@";
 "Suche (owner/repo)" = "Search (owner/repo)";
@@ -183,13 +183,13 @@
 "Token: %@" = "Token: %@";
 "Token: %@…" = "Token: %@…";
 "Ungültige Domain" = "Invalid domain";
-"Veraltet, Stand %@" = "Outdated, updated %@";
+"Veraltet, Stand %@" = "Outdated, as of %@";
 "Verfügbar" = "Available";
 "Verknüpfter PR" = "Linked PR";
 "Wartet auf dich" = "Waiting for you";
-"Warum bei dir" = "Why you";
+"Warum bei dir" = "Reason";
 "Zeige die ersten %lld von %lld Treffern – Suche eingrenzen." = "Showing the first %lld of %lld matches – narrow the search.";
-"Zugewiesen" = "Assigned to";
+"Zugewiesen" = "Assignees";
 "Zustand" = "State";
 "als Code-Owner angefragt, noch niemand hat reviewt" = "requested as code owner, nobody has reviewed yet";
 "als Code-Owner angefragt, schon von anderen reviewt" = "requested as code owner, already reviewed by others";

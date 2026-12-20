@@ -88,8 +88,8 @@ final class EnglishTextTests: XCTestCase {
 
     func testChecksAndReviews() {
         let mixed = CheckSummary(total: 8, passed: 5, failed: 2)
-        XCTAssertEqual(DashboardText.checks(pr(1, checks: mixed)), "2 failing · 5 passing · 1 pending")
-        XCTAssertEqual(DashboardText.checks(pr(1, draft: true, checks: mixed)), "2 failed · 5 passing · 1 pending")
+        XCTAssertEqual(DashboardText.checks(pr(1, checks: mixed)), "2 failing · 5 passing · 1 other")
+        XCTAssertEqual(DashboardText.checks(pr(1, draft: true, checks: mixed)), "2 failed · 5 passing · 1 other")
         XCTAssertEqual(DashboardText.checks(pr(1, checks: CheckSummary(total: 8, passed: 8, failed: 0))), "8 of 8 passing")
         XCTAssertEqual(DashboardText.checks(pr(1, checks: CheckSummary(total: 0, passed: 0, failed: 0))), "no checks")
         XCTAssertEqual(DashboardText.checks(pr(1, failing: true)), "failing")

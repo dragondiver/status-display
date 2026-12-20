@@ -17,7 +17,7 @@ Die App läuft auch ohne das Display. Solange kein AKP02 angeschlossen ist, zeig
 
 ## Sprache
 
-Die Oberfläche gibt es auf Deutsch und auf Englisch. Sie folgt der Sprache von macOS: Deutsch, wenn macOS auf Deutsch steht, bei jeder anderen Sprache Englisch. Die Bezeichnungen in dieser Datei sind die deutschen. Kommentare im Code und die Doku sind deutsch. Issues und Pull Requests auf Deutsch oder Englisch sind willkommen.
+Die Oberfläche gibt es auf Deutsch und auf Englisch. Sie folgt der Sprachliste von macOS: macOS nimmt die erste Sprache aus deiner Liste, die die App hat. Die App hat Deutsch und Englisch; steht keine von beiden in der Liste, ist sie englisch. Die Bezeichnungen in dieser Datei sind die deutschen. Kommentare im Code und die Doku sind deutsch. Issues und Pull Requests auf Deutsch oder Englisch sind willkommen.
 
 Die Sprache nur für diese App setzen, ohne den ganzen Mac umzustellen: Systemeinstellungen → Allgemein → Sprache & Region → Programme, StatusDisplay hinzufügen, Sprache wählen und die App neu starten. Die Texte des lokalen Servers und des MCP-Werkzeugs (`/v1/*`, `/mcp`) sind immer englisch.
 
