@@ -1,6 +1,13 @@
 import Foundation
 
-let arguments = Array(CommandLine.arguments.dropFirst())
+// Systemschalter wie `-AppleLanguages "(en)"` (nur für diesen Prozess, siehe README) gehören nicht
+// zum Unterbefehl: Cocoa liest sie selbst aus `CommandLine.arguments`, hier fallen sie weg.
+var arguments: [String] = []
+var rest = CommandLine.arguments.dropFirst()[...]
+while let argument = rest.popFirst() {
+    if argument == "-AppleLanguages" || argument == "-AppleLocale" { _ = rest.popFirst(); continue }
+    arguments.append(argument)
+}
 switch arguments.first {
 case "version":
     print("status-display 1.0")

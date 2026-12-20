@@ -1,0 +1,4 @@
+/* Deutsch ist die Sprache des Codes: Die deutschen Texte sind die Schlüssel, und fehlt ein Schlüssel
+   in dieser Datei, zeigt die App ihn unverändert (status-display#79). Die Datei muss trotzdem im
+   Bundle liegen, damit macOS für deutsche Nutzer Deutsch wählt und nicht auf die Entwicklungssprache
+   Englisch zurückfällt. Hier also nichts eintragen; Übersetzungen stehen in en.lproj. */

@@ -144,15 +144,15 @@ public enum GitHubError: Error, Equatable {
 
     public var message: String {
         switch self {
-        case .ghNotFound: return "gh nicht gefunden – Pfad in den Einstellungen setzen"
-        case .notLoggedIn(let host): return "gh nicht angemeldet: gh auth login --hostname \(host)"
-        case .http(0): return "keine Verbindung"
-        case .http(401): return "Token abgelehnt (HTTP 401) – gh auth refresh ausführen"
-        case .http(let code): return "HTTP \(code)"
-        case .graphql(let m): return "GitHub: \(m)"
-        case .decoding: return "unerwartete Antwort"
-        case .ghTimeout: return "gh antwortet nicht (Zeitüberschreitung)"
-        case .missingScope(let scope): return "Token ohne Recht \(scope): gh auth refresh -s \(scope)"
+        case .ghNotFound: return L10n.t("gh nicht gefunden – Pfad in den Einstellungen setzen")
+        case .notLoggedIn(let host): return L10n.f("gh nicht angemeldet: gh auth login --hostname %@", host)
+        case .http(0): return L10n.t("keine Verbindung")
+        case .http(401): return L10n.t("Token abgelehnt (HTTP 401) – gh auth refresh ausführen")
+        case .http(let code): return L10n.f("HTTP %lld", code)
+        case .graphql(let m): return L10n.f("GitHub: %@", m)
+        case .decoding: return L10n.t("unerwartete Antwort")
+        case .ghTimeout: return L10n.t("gh antwortet nicht (Zeitüberschreitung)")
+        case .missingScope(let scope): return L10n.f("Token ohne Recht %@: gh auth refresh -s %@", scope, scope)
         }
     }
 }

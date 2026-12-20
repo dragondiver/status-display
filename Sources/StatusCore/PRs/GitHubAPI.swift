@@ -43,7 +43,7 @@ public enum GitHubAPI {
     public static func parse(_ data: Data, host: String, at date: Date) throws -> PRSnapshot {
         guard let response = try? JSONDecoder().decode(Response.self, from: data) else { throw GitHubError.decoding }
         guard let d = response.data else {
-            throw GitHubError.graphql(response.errors?.first?.message ?? "keine Daten")
+            throw GitHubError.graphql(response.errors?.first?.message ?? L10n.t("keine Daten"))
         }
         let viewerLogin = d.viewer?.login
         return PRSnapshot(host: host, toReview: d.review.nodes.compactMap { pull($0, viewerLogin: viewerLogin) },

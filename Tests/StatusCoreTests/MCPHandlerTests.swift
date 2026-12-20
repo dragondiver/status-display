@@ -76,7 +76,7 @@ final class MCPHandlerTests: XCTestCase {
         let result = obj["result"] as? [String: Any]
         XCTAssertEqual(result?["isError"] as? Bool, true)
         let text = (result?["content"] as? [[String: Any]])?.first?["text"] as? String
-        XCTAssertEqual(text, "path muss ein absoluter Pfad sein (beginnt mit /): ~/Development/beispiel")
+        XCTAssertEqual(text, "path must be an absolute path (starts with /): ~/Development/beispiel")
         XCTAssertTrue(events.isEmpty)
     }
 

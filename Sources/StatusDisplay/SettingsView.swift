@@ -60,7 +60,7 @@ struct SettingsView: View {
                     }
                 }
                 HStack {
-                    TextField("Neuer Host", text: $newHost, prompt: Text(verbatim: "z. B. ghe.firma.de"))
+                    TextField("Neuer Host", text: $newHost, prompt: Text("z. B. ghe.firma.de"))
                     Button("Hinzufügen") {
                         if let h = AppSettings.normalizedHost(newHost) {
                             model.settings.addHost(h)
@@ -75,7 +75,7 @@ struct SettingsView: View {
             Section("Display") {
                 Slider(value: Binding(get: { Double(model.settings.brightness) },
                                       set: { model.settings.brightness = Int($0) }), in: 0...100, step: 5) {
-                    Text("Helligkeit \(model.settings.brightness) %")
+                    Text(verbatim: L10n.f("Helligkeit %lld %%", model.settings.brightness))
                 }
             }
             Section("Board-Fenster") {
@@ -108,7 +108,10 @@ struct SettingsView: View {
         Form {
             ForEach($presets) { $preset in
                 HStack {
-                    TextField("Name", text: $preset.name).labelsHidden()
+                    TextField("Name", text: Binding(
+                        get: { preset.displayName },
+                        set: { preset.name = StatusPreset.storedName(displayed: $0, id: preset.id) }
+                    )).labelsHidden()
                     TextField("Farbe", text: $preset.colorHex, prompt: Text(verbatim: "#RRGGBB"))
                         .labelsHidden()
                         .font(.system(.body, design: .monospaced))
@@ -120,7 +123,7 @@ struct SettingsView: View {
             }
             HStack {
                 Button("Neuer Status") {
-                    presets.append(StatusPreset(id: UUID().uuidString, name: "Neu", colorHex: "#5A5F66"))
+                    presets.append(StatusPreset(id: UUID().uuidString, name: L10n.t("Neu"), colorHex: "#5A5F66"))
                 }
                 Spacer()
                 Button("Übernehmen") { model.updatePresets(presets) }
@@ -141,21 +144,21 @@ struct SettingsView: View {
                     if case .failed(let m) = model.serverState { Text(m).foregroundStyle(.red) }
                 }
                 HStack {
-                    Text("Token: \(String(model.token.prefix(8)))…")
+                    Text(verbatim: L10n.f("Token: %@…", String(model.token.prefix(8))))
                     Button("Neu erzeugen") { model.regenerateToken() }
                 }
                 if let hookEntryError = model.hookEntryError {
-                    Text("Hook-Einstieg konnte nicht geschrieben werden: \(hookEntryError)")
+                    Text(verbatim: L10n.f("Hook-Einstieg konnte nicht geschrieben werden: %@", hookEntryError))
                         .foregroundStyle(.red)
                 }
-                snippet("Claude Code – in ~/.claude/settings.json einfügen",
+                snippet(L10n.t("Claude Code – in ~/.claude/settings.json einfügen"),
                         HookSnippets.hooksJSON(entry: model.hookEntryPath, source: "claude-code",
                                                events: HookSnippets.claudeEvents))
-                snippet("Codex – ~/.codex/hooks.json",
+                snippet(L10n.t("Codex – ~/.codex/hooks.json"),
                         HookSnippets.hooksJSON(entry: model.hookEntryPath, source: "codex",
                                                events: HookSnippets.codexEvents))
-                snippet("Codex – ~/.codex/config.toml (falls nötig)", HookSnippets.codexFeatureFlag)
-                snippet("MCP (Copilot u. a.) – Eintrag in der MCP-Konfiguration",
+                snippet(L10n.t("Codex – ~/.codex/config.toml (falls nötig)"), HookSnippets.codexFeatureFlag)
+                snippet(L10n.t("MCP (Copilot u. a.) – Eintrag in der MCP-Konfiguration"),
                         HookSnippets.mcpJSON(port: model.settings.port, token: model.token))
             }
         }
@@ -175,10 +178,11 @@ struct SettingsView: View {
                 .onChange(of: repoHost) { _, _ in loadCachedRepos() }
                 Spacer()
                 if let repoCatalogFetchedAt {
-                    Text("Stand \(repoCatalogFetchedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "de_DE"))))")
+                    Text(verbatim: L10n.f("Stand %@", repoCatalogFetchedAt.formatted(
+                        Date.FormatStyle(date: .abbreviated, time: .shortened).locale(L10n.locale))))
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Button(repoLoading ? "Lädt …" : "Repos neu laden") { Task { await reloadRepos() } }
+                Button(repoLoading ? L10n.t("Lädt …") : L10n.t("Repos neu laden")) { Task { await reloadRepos() } }
                     .disabled(repoLoading || repoHost.isEmpty)
             }
 
@@ -218,11 +222,11 @@ struct SettingsView: View {
 
             let filtered = RepoSelection.filter(repoCatalog, query: repoSearch)
             if filtered.count > RepoSelection.displayLimit {
-                Text("Zeige die ersten \(RepoSelection.displayLimit) von \(filtered.count) Treffern – Suche eingrenzen.")
+                Text(verbatim: L10n.f("Zeige die ersten %lld von %lld Treffern – Suche eingrenzen.", RepoSelection.displayLimit, filtered.count))
                     .font(.caption).foregroundStyle(.secondary)
             }
             HStack {
-                Text("Alle \(filtered.count) Treffer:").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: L10n.f("Alle %lld Treffer:", filtered.count)).font(.caption).foregroundStyle(.secondary)
                 ForEach([RepoState.normal, .pinned, .hidden], id: \.self) { state in
                     Button(label(for: state)) { pendingBulkAction = (state, filtered) }
                 }
@@ -256,15 +260,20 @@ struct SettingsView: View {
 
     private func label(for state: RepoState) -> String {
         switch state {
-        case .normal: return "normal"
-        case .pinned: return "anheften"
-        case .hidden: return "ausblenden"
+        case .normal: return L10n.t("normal")
+        case .pinned: return L10n.t("anheften")
+        case .hidden: return L10n.t("ausblenden")
         }
     }
 
     private var bulkConfirmationTitle: String {
         guard let pendingBulkAction else { return "" }
-        return "\(pendingBulkAction.names.count) Repos auf „\(label(for: pendingBulkAction.state))“ setzen?"
+        let count = pendingBulkAction.names.count
+        switch pendingBulkAction.state {
+        case .normal: return L10n.f("%lld Repos auf „normal“ setzen?", count)
+        case .pinned: return L10n.f("%lld Repos auf „anheften“ setzen?", count)
+        case .hidden: return L10n.f("%lld Repos auf „ausblenden“ setzen?", count)
+        }
     }
 
     private var bulkConfirmationPresented: Binding<Bool> {
@@ -387,7 +396,7 @@ struct SettingsView: View {
             Section("Server hinzufügen") {
                 TextField("Domain", text: $newJiraDomain, prompt: Text(verbatim: "domain.atlassian.net"))
                     .autocorrectionDisabled()
-                TextField("E-Mail", text: $newJiraEmail, prompt: Text(verbatim: "vorname.nachname@firma.de"))
+                TextField("E-Mail", text: $newJiraEmail, prompt: Text("vorname.nachname@firma.de"))
                     .autocorrectionDisabled()
                 SecureField("API-Token", text: $newJiraToken)
                 Button("Hinzufügen") {

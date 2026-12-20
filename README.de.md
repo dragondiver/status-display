@@ -11,6 +11,16 @@ eigenen Arbeitsstatus, laufende Agenten und PRs zeigt.
 
 Spec: `docs/superpowers/specs/2026-09-27-status-display-mac-app-design.md`
 
+## Ohne AJAZZ AKP02
+
+Die App läuft auch ohne das Display. Solange kein AKP02 angeschlossen ist, zeigt sie das Board in einem normalen Fenster, dem „Board-Fenster“. Das ist die Voreinstellung („Automatisch“ unter Einstellungen → „Board-Fenster“). Man kann auch „Immer“ oder „Nie“ wählen und das Fenster im Vordergrund halten („Immer im Vordergrund“). Menüleiste und Dashboard brauchen kein AKP02.
+
+## Sprache
+
+Die Oberfläche gibt es auf Deutsch und auf Englisch. Sie folgt der Sprache von macOS: Deutsch, wenn macOS auf Deutsch steht, bei jeder anderen Sprache Englisch. Die Bezeichnungen in dieser Datei sind die deutschen. Kommentare im Code und die Doku sind deutsch. Issues und Pull Requests auf Deutsch oder Englisch sind willkommen.
+
+Die Sprache nur für diese App setzen, ohne den ganzen Mac umzustellen: Systemeinstellungen → Allgemein → Sprache & Region → Programme, StatusDisplay hinzufügen, Sprache wählen und die App neu starten. Die Texte des lokalen Servers und des MCP-Werkzeugs (`/v1/*`, `/mcp`) sind immer englisch.
+
 ## Bauen
 
     swift test
@@ -84,9 +94,12 @@ kleingeschrieben).
 
     StatusDisplay hook claude-code|codex   # von Hooks aufgerufen, liest stdin
     StatusDisplay preview board.png        # Beispielbild rendern
-    StatusDisplay preview-window fenster.png 480 110 [--ohne-agenten]  # Board-Fenster in Punktgröße, 2×
+    StatusDisplay preview-window fenster.png 480 110 [--ohne-agenten]  # Board-Fenster in Punktgröße, 2× (auch --no-agents)
     StatusDisplay display-test             # 15 s Farbfelder aufs Panel
     StatusDisplay version
+
+Die Sprache für einen einzelnen Aufruf (etwa die Vorschauen) setzt
+`StatusDisplay -AppleLanguages "(en)" preview board.png` (oder `(de)`). Das ändert keine Einstellung.
 
 Die Hooks rufen die Binary nicht direkt auf, sondern den festen Einstieg
 `~/Library/Application Support/status-display/hook`. Die App schreibt dieses kleine

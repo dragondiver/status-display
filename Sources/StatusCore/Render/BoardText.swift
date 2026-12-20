@@ -3,7 +3,7 @@ import Foundation
 
 public enum BoardText {
     public static func since(_ start: Date, now: Date) -> String {
-        "seit " + duration(from: start, to: now)
+        L10n.f("seit %@", duration(from: start, to: now))
     }
 
     /// „47 min“ bzw. ab einer Stunde „2:05 h“.
@@ -13,12 +13,12 @@ public enum BoardText {
     }
 
     public static func agentLabel(_ a: AgentActivity, now: Date) -> String {
-        if a.isStale { return "unklar seit " + duration(from: a.lastSeen, to: now) }
+        if a.isStale { return L10n.f("unklar seit %@", duration(from: a.lastSeen, to: now)) }
         switch a.state {
-        case .running: return "läuft"
-        case .waiting: return "wartet " + duration(from: a.since, to: now)
-        case .error: return "Fehler"
-        case .done: return "fertig"
+        case .running: return L10n.t("läuft")
+        case .waiting: return L10n.f("wartet %@", duration(from: a.since, to: now))
+        case .error: return L10n.t("Fehler")
+        case .done: return L10n.t("fertig")
         }
     }
 
@@ -41,7 +41,7 @@ public enum BoardText {
     /// Florian, 28.09.2026, status-display#19).
     public static func visiblePRRows(_ rows: [PRRow], hiddenReviewCount: Int = 0, maxRows: Int = 5)
         -> (rows: [PRRow], more: Int, hiddenHint: String?) {
-        let hint = hiddenReviewCount > 0 ? "Ausgeblendet · \(hiddenReviewCount) zu reviewen" : nil
+        let hint = hiddenReviewCount > 0 ? L10n.f("Ausgeblendet · %lld zu reviewen", hiddenReviewCount) : nil
         let available = max(hint != nil ? maxRows - 1 : maxRows, 0)
         guard rows.count > available else { return (rows, 0, hint) }
         let shown = max(available - 1, 0)
@@ -57,9 +57,9 @@ public enum BoardText {
     public static func meetingCountdown(_ meeting: MeetingInfo, now: Date,
                                         timeZone: TimeZone = .current) -> String {
         let secs = meeting.startDate.timeIntervalSince(now)
-        if secs <= 0 { return "Jetzt" }
+        if secs <= 0 { return L10n.t("Jetzt") }
         let minutes = Int(ceil(secs / 60))
-        if minutes <= 60 { return "In \(minutes) min" }
+        if minutes <= 60 { return L10n.f("In %lld min", minutes) }
         return clock(meeting.startDate, timeZone: timeZone)
     }
 

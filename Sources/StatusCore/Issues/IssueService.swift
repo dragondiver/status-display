@@ -46,7 +46,7 @@ public struct IssueService {
     public func fetch(host: String, includeOwnRepos: Bool, repos: [String],
                       now: Date = Date()) async throws -> IssueSnapshot {
         guard host == "github.com" || URL(string: "https://\(host)/api/graphql") != nil else {
-            throw GitHubError.graphql("ungültiger Host")
+            throw GitHubError.graphql(L10n.t("ungültiger Host"))
         }
         let tokens = self.tokens
         let token = try await Task.detached { try tokens.token(for: host) }.value
@@ -73,7 +73,7 @@ public struct IssueService {
                 if let w = page.warning, !warnings.contains(w) { warnings.append(w) }
                 guard page.hasNextPage, let next = page.endCursor else { break }
                 if pages >= IssueAPI.maxIssuePages {
-                    warnings.append("mehr als \(pages * IssueAPI.pageSize) Issues in einer Suche, Liste unvollständig")
+                    warnings.append(L10n.f("mehr als %lld Issues in einer Suche, Liste unvollständig", pages * IssueAPI.pageSize))
                     break
                 }
                 cursor = next
@@ -88,7 +88,8 @@ public struct IssueService {
                 issues = IssueAPI.merge(issues, cards: result.cards)
                 board = .loaded(url: result.url)
                 if result.truncated {
-                    warnings.append("Board hat mehr als \(IssueAPI.maxBoardPages * IssueAPI.pageSize) Karten, Spalten unvollständig")
+                    warnings.append(L10n.f("Board hat mehr als %lld Karten, Spalten unvollständig",
+                                           IssueAPI.maxBoardPages * IssueAPI.pageSize))
                 }
             } catch GitHubError.missingScope {
                 board = .missingScope

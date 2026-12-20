@@ -42,9 +42,9 @@ public enum AgentEventError: Error, Equatable {
 
     public var message: String {
         switch self {
-        case .missingField(let f): return "Feld fehlt: \(f)"
-        case .unknownState(let s): return "unbekannter Zustand: \(s) (erlaubt: \(AgentEvent.states.joined(separator: ", ")))"
-        case .relativePath(let p): return "path muss ein absoluter Pfad sein (beginnt mit /): \(p)"
+        case .missingField(let f): return "missing field: \(f)"
+        case .unknownState(let s): return "unknown state: \(s) (allowed: \(AgentEvent.states.joined(separator: ", ")))"
+        case .relativePath(let p): return "path must be an absolute path (starts with /): \(p)"
         }
     }
 }

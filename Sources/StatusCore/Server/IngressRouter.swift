@@ -17,7 +17,7 @@ public final class IngressRouter {
 
     public func handle(_ request: HTTPRequest) -> HTTPResponse {
         if request.method == "GET" && request.path == "/v1/health" { return .json(200, ["ok": true]) }
-        guard authorized(request) else { return .json(401, ["error": "Token fehlt oder falsch"]) }
+        guard authorized(request) else { return .json(401, ["error": "missing or invalid token"]) }
         switch (request.method, request.path) {
         case ("POST", "/v1/events"):
             do {
@@ -28,28 +28,28 @@ public final class IngressRouter {
             } catch let error as AgentEventError {
                 return .json(400, ["error": error.message])
             } catch {
-                return .json(400, ["error": "ungültiges JSON"])
+                return .json(400, ["error": "invalid JSON"])
             }
         case ("POST", "/v1/status"):
             struct Body: Decodable { let preset: String; let minutes: Double? }
             guard let body = try? JSONDecoder().decode(Body.self, from: request.body) else {
-                return .json(400, ["error": "ungültiges JSON"])
+                return .json(400, ["error": "invalid JSON"])
             }
             guard knownPresets.value.contains(body.preset) else {
-                return .json(400, ["error": "unbekannter Status: \(body.preset)"])
+                return .json(400, ["error": "unknown status: \(body.preset)"])
             }
             if let minutes = body.minutes {
                 guard minutes.isFinite, minutes > 0, minutes <= 1440 else {
-                    return .json(400, ["error": "ungültige Dauer"])
+                    return .json(400, ["error": "invalid duration"])
                 }
             }
             onStatus(body.preset, body.minutes.map { $0 * 60 })
             return .json(202, ["ok": true])
         case (_, "/mcp"):
-            guard let mcp else { return .json(404, ["error": "nicht gefunden"]) }
+            guard let mcp else { return .json(404, ["error": "not found"]) }
             return mcp(request)
         default:
-            return .json(404, ["error": "nicht gefunden"])
+            return .json(404, ["error": "not found"])
         }
     }
 

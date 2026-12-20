@@ -22,7 +22,7 @@ public final class JiraService: JiraFetcher {
         let fields = "summary,status,priority,project,customfield_10020"
         guard var components = URLComponents(string: "https://\(domain)/rest/api/3/search/jql") else {
             // Die Domain steht schon vor der Fehlerzeile (JiraAggregator.errorLines).
-            return JiraSnapshot(issues: [], fetchedAt: Date(), error: "Ungültige Domain")
+            return JiraSnapshot(issues: [], fetchedAt: Date(), error: L10n.t("Ungültige Domain"))
         }
         components.queryItems = [
             URLQueryItem(name: "jql", value: jql),
@@ -40,18 +40,18 @@ public final class JiraService: JiraFetcher {
             (data, response) = try await session.data(for: request)
         } catch {
             return JiraSnapshot(issues: [], fetchedAt: Date(),
-                                error: "Netzwerkfehler: \(error.localizedDescription)")
+                                error: L10n.f("Netzwerkfehler: %@", error.localizedDescription))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            return JiraSnapshot(issues: [], fetchedAt: Date(), error: "HTTP \(status)")
+            return JiraSnapshot(issues: [], fetchedAt: Date(), error: L10n.f("HTTP %lld", status))
         }
         do {
             let issues = try Self.parseIssues(from: data, domain: domain)
             return JiraSnapshot(issues: issues, fetchedAt: Date(), error: nil)
         } catch {
             return JiraSnapshot(issues: [], fetchedAt: Date(),
-                                error: "Parse-Fehler: \(error.localizedDescription)")
+                                error: L10n.f("Parse-Fehler: %@", error.localizedDescription))
         }
     }
 

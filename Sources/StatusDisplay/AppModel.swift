@@ -221,7 +221,7 @@ final class AppModel: ObservableObject {
         do {
             _ = try support.regenerateToken()
         } catch {
-            serverState = .failed("Token konnte nicht erzeugt werden: \(error.localizedDescription)")
+            serverState = .failed(L10n.f("Token konnte nicht erzeugt werden: %@", error.localizedDescription))
             return
         }
         stopServer()
@@ -386,7 +386,7 @@ final class AppModel: ObservableObject {
             guard let self else { return }
             self.renderScheduled = false
             let now = Date()
-            let state = BoardState(statusName: status.preset.name, statusColor: status.preset.color,
+            let state = BoardState(statusName: status.preset.displayName, statusColor: status.preset.color,
                                    statusSince: status.since, agents: agents,
                                    prs: prs.zone(now: now, hosts: settings.hosts,
                                                 pinned: settings.pinnedRepos, hidden: settings.hiddenRepos,
@@ -450,7 +450,7 @@ final class AppModel: ObservableObject {
     /// App seit dem letzten Start verschoben wurde. Ein Fehler hält den Start nicht auf.
     private func writeHookEntry() {
         guard let executable = Bundle.main.executablePath else {
-            hookEntryError = "Pfad der App unbekannt"
+            hookEntryError = L10n.t("Pfad der App unbekannt")
             return
         }
         do {
@@ -466,7 +466,7 @@ final class AppModel: ObservableObject {
             token = try support.loadOrCreateToken()
         } catch {
             support.removeEndpointIfOwn(ownPid: ownPid)
-            serverState = .failed("Token: \(error.localizedDescription)")
+            serverState = .failed(L10n.f("Token: %@", error.localizedDescription))
             return
         }
         let deliver: (AgentEvent) -> Void = { [weak self] event in
@@ -492,7 +492,7 @@ final class AppModel: ObservableObject {
                         try self.support.writeEndpoint(Endpoint(port: port, pid: self.ownPid))
                     } catch {
                         self.support.removeEndpointIfOwn(ownPid: self.ownPid)
-                        self.serverState = .failed("endpoint.json konnte nicht geschrieben werden: \(error.localizedDescription)")
+                        self.serverState = .failed(L10n.f("endpoint.json konnte nicht geschrieben werden: %@", error.localizedDescription))
                     }
                 }
             }

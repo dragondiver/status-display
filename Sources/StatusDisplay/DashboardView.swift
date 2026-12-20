@@ -105,7 +105,7 @@ struct DashboardView: View {
                 Menu {
                     StatusMenuItems(model: model)
                 } label: {
-                    StatusChip(name: model.status.preset.name, color: model.status.preset.color)
+                    StatusChip(name: model.status.preset.displayName, color: model.status.preset.color)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -157,8 +157,8 @@ struct DashboardView: View {
         let prCount = dashboard.items(inRepo: key).count
         let issueCount = dashboard.issueListing(inRepo: key).total
         return Picker("Ansicht", selection: $repoTab) {
-            Text("PRs \(prCount)").tag(RepoTab.prs)
-            Text("Issues \(issueCount)").tag(RepoTab.issues)
+            Text(verbatim: "PRs \(prCount)").tag(RepoTab.prs)
+            Text(verbatim: "Issues \(issueCount)").tag(RepoTab.issues)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -175,9 +175,9 @@ struct DashboardView: View {
             }
             ForEach(model.settings.hosts, id: \.self) { host in
                 if let error = model.prs.errors[host] {
-                    Text("\(host): \(error.message)").foregroundStyle(.secondary)
+                    Text(verbatim: "\(host): \(error.message)").foregroundStyle(.secondary)
                 } else if let warning = model.prs.snapshots[host]?.warning {
-                    Text("\(host): Hinweis: \(warning)").foregroundStyle(.secondary)
+                    Text(verbatim: L10n.f("%@: Hinweis: %@", host, warning)).foregroundStyle(.secondary)
                 }
             }
         }
@@ -191,9 +191,10 @@ struct DashboardView: View {
 
     private func standText(_ dashboard: Dashboard) -> String {
         let hosts = model.settings.hosts.joined(separator: ", ")
-        guard let last = dashboard.lastSuccess else { return "Noch kein Abruf · \(hosts)" }
-        let time = last.formatted(date: .omitted, time: .shortened)
-        return (dashboard.isStale ? "Veraltet, Stand \(time)" : "Stand \(time)") + " · \(hosts)"
+        guard let last = dashboard.lastSuccess else { return L10n.f("Noch kein Abruf · %@", hosts) }
+        let time = L10n.time(last)
+        let stand = dashboard.isStale ? L10n.f("Veraltet, Stand %@", time) : L10n.f("Stand %@", time)
+        return stand + " · \(hosts)"
     }
 
     private func open(_ item: DashboardItem) {
@@ -240,7 +241,7 @@ private struct DashboardSidebar: View {
             }
             if !dashboard.hiddenReviews.isEmpty {
                 Section {
-                    SidebarRow(title: "Ausgeblendete Repos", count: dashboard.hiddenReviews.count, waiting: false)
+                    SidebarRow(title: L10n.t("Ausgeblendete Repos"), count: dashboard.hiddenReviews.count, waiting: false)
                         .foregroundStyle(.secondary)
                         .help("Review-Anfragen in ausgeblendeten Repos – zählen nicht unter „Wartet auf dich“")
                         .tag(DashboardView.SidebarSelection.hidden)
@@ -337,7 +338,7 @@ private struct SidebarRow: View {
                     .foregroundStyle(.orange)
                     .accessibilityLabel("wartet auf dich")
             }
-            Text(secondCount.map { "\(count) · \($0)" } ?? "\(count)")
+            Text(verbatim: secondCount.map { "\(count) · \($0)" } ?? "\(count)")
                 .monospacedDigit()
                 .fontWeight(waiting ? .semibold : .regular)
                 .foregroundStyle(waiting ? Color.orange : Color.secondary)
@@ -438,7 +439,7 @@ private struct DashboardRow: View {
 
     private var subline: String {
         switch item.subject {
-        case .pullRequest(let pr, _, let isMine): return isMine ? "Dein PR: \(pr.title)" : pr.title
+        case .pullRequest(let pr, _, let isMine): return isMine ? L10n.f("Dein PR: %@", pr.title) : pr.title
         case .agent(let agent):
             let label = BoardText.agentLabel(agent, now: now)
             guard let detail = agent.detail, !detail.isEmpty else { return label }
@@ -511,7 +512,7 @@ private struct DashboardDetail: View {
     @ViewBuilder
     private func pullRequestDetail(_ pr: PullRequest, isMine: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(pr.repository) · #\(pr.number)")
+            Text(verbatim: "\(pr.repository) · #\(pr.number)")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Text(pr.title)
@@ -582,7 +583,7 @@ private struct DashboardDetail: View {
     @ViewBuilder
     private func agentDetail(_ agent: AgentActivity) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Agent · \(agent.source)")
+            Text(verbatim: "Agent · \(agent.source)")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Text(agent.name)
@@ -616,7 +617,7 @@ private struct DashboardDetail: View {
             }
             GridRow {
                 label("Seit")
-                Text("\(agent.since.formatted(date: .omitted, time: .shortened)) (\(DashboardText.longAge(from: agent.since, now: now)))")
+                Text(verbatim: "\(L10n.time(agent.since)) (\(DashboardText.longAge(from: agent.since, now: now)))")
             }
             if let detail = agent.detail, !detail.isEmpty {
                 GridRow {
@@ -649,7 +650,7 @@ private struct DashboardDetail: View {
         .padding(.top, 6)
     }
 
-    private func label(_ text: String) -> some View {
+    private func label(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .foregroundStyle(.secondary)
             .gridColumnAlignment(.leading)
@@ -691,14 +692,14 @@ private struct IssueList: View {
         } else {
             List(selection: $selectedItemID) {
                 ForEach(listing.groups) { group in
-                    Section("\(group.title) \(group.issues.count)") {
+                    Section(String("\(IssueListing.displayTitle(group.title)) \(group.issues.count)")) {
                         ForEach(group.issues) { IssueRow(issue: $0, showAutonomy: listing.mode == .board).tag($0.id) }
                     }
                 }
                 if !listing.collapsed.isEmpty {
                     DisclosureGroup(isExpanded: $collapsedOpen) {
                         ForEach(listing.collapsed) { group in
-                            Text("\(group.title) \(group.issues.count)")
+                            Text(verbatim: "\(IssueListing.displayTitle(group.title)) \(group.issues.count)")
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(.secondary)
                             ForEach(group.issues) { IssueRow(issue: $0, showAutonomy: true).tag($0.id) }
@@ -733,7 +734,7 @@ private struct IssueRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     if issue.isQuestion { TagLabel(tag: .question) }
-                    Text("#\(issue.number) \(issue.title)").lineLimit(1)
+                    Text(verbatim: "#\(issue.number) \(issue.title)").lineLimit(1)
                 }
                 if showAutonomy, let autonomy = issue.board?.autonomy {
                     Text(autonomy).font(.callout).foregroundStyle(.secondary).lineLimit(1)
@@ -758,7 +759,7 @@ private struct IssueDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(issue.repository) · #\(issue.number)")
+                    Text(verbatim: "\(issue.repository) · #\(issue.number)")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Text(issue.title)
@@ -779,7 +780,7 @@ private struct IssueDetail: View {
                     GridRow {
                         label("Verknüpfter PR")
                         if let pr = issue.linkedPR {
-                            Button("#\(pr.number)") { open(pr.url) }.buttonStyle(.link)
+                            Button(String("#\(pr.number)")) { open(pr.url) }.buttonStyle(.link)
                         } else {
                             Text("–")
                         }
@@ -804,14 +805,14 @@ private struct IssueDetail: View {
         }
     }
 
-    private func row(_ name: String, _ value: String) -> some View {
+    private func row(_ name: LocalizedStringKey, _ value: String) -> some View {
         GridRow {
             label(name)
             Text(value).textSelection(.enabled)
         }
     }
 
-    private func label(_ text: String) -> some View {
+    private func label(_ text: LocalizedStringKey) -> some View {
         Text(text).foregroundStyle(.secondary).gridColumnAlignment(.leading)
     }
 }
@@ -827,14 +828,14 @@ private struct JiraDashboardList: View {
         let group = jira.grouped().first { $0.project == projectKey }
         let errors = jira.snapshots.values.compactMap(\.error)
         if let error = errors.first, group == nil {
-            Text("Fehler: \(error)")
+            Text(verbatim: L10n.f("Fehler: %@", error))
                 .foregroundStyle(.secondary)
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let group {
             List(selection: $selectedIssueID) {
                 ForEach(group.sprints, id: \.sprint) { sprintGroup in
-                    Section(sprintGroup.sprint ?? "Kein Sprint") {
+                    Section(sprintGroup.sprint ?? L10n.t("Kein Sprint")) {
                         ForEach(sprintGroup.issues) { issue in
                             JiraIssueRow(issue: issue).tag(issue.id)
                         }
@@ -861,7 +862,7 @@ private struct JiraIssueRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(issue.summary)
                     .lineLimit(1)
-                Text("\(issue.key) · \(issue.statusName)")
+                Text(verbatim: "\(issue.key) · \(issue.statusName)")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -878,7 +879,7 @@ private struct JiraDashboardDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(issue.projectName) · \(issue.key)")
+                    Text(verbatim: "\(issue.projectName) · \(issue.key)")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Text(issue.summary)
@@ -911,7 +912,7 @@ private struct JiraDashboardDetail: View {
         }
     }
 
-    private func jiraLabel(_ text: String) -> some View {
+    private func jiraLabel(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .foregroundStyle(.secondary)
             .gridColumnAlignment(.leading)
@@ -961,6 +962,6 @@ private struct StatusChip: View {
         .background(Color.secondary.opacity(0.15), in: Capsule())
         .help("Dein Status")
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Status: \(name)")
+        .accessibilityLabel(Text(verbatim: L10n.f("Status: %@", name)))
     }
 }

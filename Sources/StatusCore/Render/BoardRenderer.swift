@@ -53,10 +53,10 @@ public enum BoardRenderer {
 
     private static func drawAgents(_ ctx: CGContext, _ s: BoardState) {
         let x0: CGFloat = 520
-        text(ctx, "AGENTEN", x: x0, baseline: 70, size: 34, color: muted)
+        text(ctx, L10n.t("AGENTEN"), x: x0, baseline: 70, size: 34, color: muted)
         let (rows, more) = BoardText.visibleAgents(s.agents)
         if rows.isEmpty {
-            text(ctx, "keine aktiven Agenten", x: x0, baseline: 170, size: 40, color: muted)
+            text(ctx, L10n.t("keine aktiven Agenten"), x: x0, baseline: 170, size: 40, color: muted)
         }
         var baseline: CGFloat = 150
         for a in rows {
@@ -73,7 +73,7 @@ public enum BoardRenderer {
             baseline += 80
         }
         if more > 0 {
-            text(ctx, "+\(more) weitere", x: x0 + 50, baseline: baseline, size: 36, color: muted)
+            text(ctx, L10n.f("+%lld weitere", more), x: x0 + 50, baseline: baseline, size: 36, color: muted)
         }
     }
 
@@ -93,20 +93,20 @@ public enum BoardRenderer {
         }
         text(ctx, "PRs", x: x0, baseline: 70, size: 34, color: muted)
         if z.isStale, let t = z.lastSuccess {
-            text(ctx, "Stand \(BoardText.clock(t))", x: x0 + 460, baseline: 70, size: 28, color: grey)
+            text(ctx, L10n.f("Stand %@", BoardText.clock(t)), x: x0 + 460, baseline: 70, size: 28, color: grey)
         }
         guard z.lastSuccess != nil else {
             text(ctx, "?", x: x0, baseline: 250, size: 110, bold: true, color: grey)
             return
         }
         guard !z.rows.isEmpty || !z.hiddenReviews.isEmpty else {
-            text(ctx, "keine PRs", x: x0, baseline: 200, size: 40, color: muted)
+            text(ctx, L10n.t("keine PRs"), x: x0, baseline: 200, size: 40, color: muted)
             return
         }
         let c = z.isStale ? grey : white
-        text(ctx, "Repo", x: x0 + prRepoColumn, baseline: 110, size: 24, color: muted)
-        text(ctx, "Review", x: x0 + prToReviewColumn, baseline: 110, size: 24, color: muted)
-        text(ctx, "Offen", x: x0 + prMineColumn, baseline: 110, size: 24, color: muted)
+        text(ctx, L10n.t("Repo"), x: x0 + prRepoColumn, baseline: 110, size: 24, color: muted)
+        text(ctx, L10n.t("Review"), x: x0 + prToReviewColumn, baseline: 110, size: 24, color: muted)
+        text(ctx, L10n.t("Offen"), x: x0 + prMineColumn, baseline: 110, size: 24, color: muted)
 
         let (rows, more, hiddenHint) = BoardText.visiblePRRows(z.rows, hiddenReviewCount: z.hiddenReviews.count)
         var baseline: CGFloat = 165
@@ -125,7 +125,7 @@ public enum BoardRenderer {
             baseline += 55
         }
         if more > 0 {
-            text(ctx, "+\(more) weitere", x: x0 + prRepoColumn, baseline: baseline, size: 32, color: muted)
+            text(ctx, L10n.f("+%lld weitere", more), x: x0 + prRepoColumn, baseline: baseline, size: 32, color: muted)
             baseline += 55
         }
         // Immer als letzte Zeile, nie durch „+N weitere“ verdeckt oder abgeschnitten

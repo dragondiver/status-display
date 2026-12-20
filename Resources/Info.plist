@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>de</string></array>
     <key>CFBundleIdentifier</key><string>com.fhuber.status-display</string>
     <key>CFBundleName</key><string>StatusDisplay</string>
     <key>CFBundleExecutable</key><string>StatusDisplay</string>
@@ -12,6 +15,6 @@
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSCalendarsUsageDescription</key>
-    <string>StatusDisplay liest den heutigen Kalender, um das nächste Meeting anzuzeigen.</string>
+    <string>StatusDisplay reads today's calendar to show your next meeting.</string>
 </dict>
 </plist>
