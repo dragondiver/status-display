@@ -102,8 +102,11 @@ public enum BoardWindowRenderer {
         }
         let headerWidth = text(ctx, "PRs", x: x0, baseline: L.headerBaseline, size: F.header, color: R.muted)
         if z.isStale, let t = z.lastSuccess {
-            text(ctx, L10n.f("Stand %@", BoardText.clock(t)), x: x0 + headerWidth + 6, baseline: L.headerBaseline,
-                 size: F.header, color: R.grey)
+            let standX = x0 + headerWidth + standGap
+            if let label = standLabel(clock: BoardText.clock(t),
+                                      availableWidth: standAvailableWidth(s, l, from: standX)) {
+                text(ctx, label, x: standX, baseline: L.headerBaseline, size: F.header, color: R.grey)
+            }
         }
         guard z.lastSuccess != nil else {
             text(ctx, "?", x: x0, baseline: L.rowBaseline(1), size: F.unknown, bold: true, color: R.grey)
@@ -140,6 +143,29 @@ public enum BoardWindowRenderer {
                            hasExtra: z.hiddenReviews.contains { $0.hasExtraRequestForMe },
                            x: l.prRepoX, baseline: L.rowBaseline(index), maxX: zone.maxX - L.padding)
         }
+    }
+
+    private static let standGap: CGFloat = 6
+
+    /// Freie Breite für „Stand 10:36“ ab `x`: bis zum linken Rand der rechtsbündigen Überschrift „Review“
+    /// (mit Abstand), wenn die Tabellenköpfe gezeichnet werden, sonst bis zum rechten Zonenrand.
+    static func standAvailableWidth(_ s: BoardState, _ l: BoardWindowLayout, from x: CGFloat) -> CGFloat {
+        let z = s.prs
+        let headersDrawn = z.lastSuccess != nil && (!z.rows.isEmpty || !z.hiddenReviews.isEmpty)
+        let limit = headersDrawn
+            ? l.prReviewRight - textWidth(L10n.t("Review"), size: F.header) - standGap
+            : l.prsRect.maxX - L.padding
+        return limit - x
+    }
+
+    /// „Stand 10:36“, wenn es in `availableWidth` passt, sonst nur die Uhrzeit, sonst nichts (#81).
+    /// Nie mit „…“ gekürzt: die Zahlen darunter sind bei veralteten Daten ohnehin grau.
+    static func standLabel(clock: String, availableWidth: CGFloat) -> String? {
+        let full = L10n.f("Stand %@", clock)
+        for candidate in [full, clock] where textWidth(candidate, size: F.header) <= availableWidth {
+            return candidate
+        }
+        return nil
     }
 
     /// „Ausgeblendet · N zu reviewen“ in Grau; bei einer Extra-Anfrage darunter nur die Zahl orange
