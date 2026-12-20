@@ -136,7 +136,7 @@ public enum IssueAPI {
             throw GitHubError.decoding
         }
         guard let search = response.data?.search else {
-            throw GitHubError.graphql(response.errors?.first?.message ?? "keine Daten")
+            throw GitHubError.graphql(response.errors?.first?.message ?? L10n.t("keine Daten"))
         }
         let issues = search.nodes.compactMap { node -> RepoIssue? in
             guard let n = node, let number = n.number, let title = n.title,
@@ -166,7 +166,7 @@ public enum IssueAPI {
             throw GitHubError.missingScope("read:project")
         }
         guard let project = response.data?.user?.projectV2 else {
-            throw GitHubError.graphql(response.errors?.first?.message ?? "Board nicht gefunden")
+            throw GitHubError.graphql(response.errors?.first?.message ?? L10n.t("Board nicht gefunden"))
         }
         var cards: [String: BoardCard] = [:]
         for item in project.items.nodes.compactMap({ $0 }) {

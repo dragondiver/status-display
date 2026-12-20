@@ -18,19 +18,19 @@ enum CLI {
         var everConnected = false
         controller.onStateChange = { state in
             if state == .connected { everConnected = true }
-            print(state == .connected ? "Display verbunden" : "Display getrennt")
+            print(state == .connected ? L10n.t("Display verbunden") : L10n.t("Display getrennt"))
         }
         transport.onConnect = { controller.attach($0); controller.show(jpeg: jpeg) }
         transport.onDisconnect = { controller.detach() }
         let openResult = transport.start()
         guard openResult == kIOReturnSuccess else {
-            print(String(format: "HID-Manager konnte nicht geöffnet werden (IOReturn %#x)", openResult))
+            print(L10n.f("HID-Manager konnte nicht geöffnet werden (IOReturn %@)", String(format: "%#x", openResult)))
             return 1
         }
         withExtendedLifetime(transport) {
             RunLoop.main.run(until: Date().addingTimeInterval(15))
         }
-        if !everConnected { print("Kein AKP02 gefunden (0300:3017)") }
+        if !everConnected { print(L10n.t("Kein AKP02 gefunden (0300:3017)")) }
         return everConnected ? 0 : 1
     }
 }
@@ -38,17 +38,17 @@ enum CLI {
 extension CLI {
     /// Schreibt ein Beispiel-Board als PNG (Querformat) zur Sichtprüfung.
     static func preview(_ path: String?) -> Int32 {
-        guard let path else { print("Aufruf: StatusDisplay preview <datei.png>"); return 2 }
+        guard let path else { print(L10n.t("Aufruf: StatusDisplay preview <datei.png>")); return 2 }
         return write(PanelImage.png(BoardRenderer.render(sampleState(now: Date()))), to: path)
     }
 
     /// Schreibt das Board-Fenster (status-display#38) in `breite`×`höhe` Punkt bei 2× Auflösung als
     /// PNG zur Sichtprüfung – dasselbe Beispiel wie `preview`, auf Wunsch ohne Agenten.
     static func previewWindow(_ arguments: [String]) -> Int32 {
-        let withoutAgents = arguments.contains("--ohne-agenten")
+        let withoutAgents = arguments.contains("--ohne-agenten") || arguments.contains("--no-agents")
         let positional = arguments.filter { !$0.hasPrefix("--") }
         guard let path = positional.first else {
-            print("Aufruf: StatusDisplay preview-window <datei.png> [breite] [höhe] [--ohne-agenten]")
+            print(L10n.t("Aufruf: StatusDisplay preview-window <datei.png> [breite] [höhe] [--ohne-agenten]"))
             return 2
         }
         let width = positional.count > 1 ? Double(positional[1]) ?? 480 : 480
@@ -65,7 +65,7 @@ extension CLI {
             print(path)
             return 0
         } catch {
-            print("Schreiben fehlgeschlagen: \(error)")
+            print(L10n.f("Schreiben fehlgeschlagen: %@", "\(error)"))
             return 1
         }
     }

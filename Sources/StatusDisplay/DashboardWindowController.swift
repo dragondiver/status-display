@@ -35,7 +35,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate {
                            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                            backing: .buffered, defer: false)
         win.contentViewController = host
-        win.title = "Dashboard"
+        win.title = L10n.t("Dashboard")
         win.toolbarStyle = .unified
         win.minSize = NSSize(width: 760, height: 420)
         win.setContentSize(NSSize(width: 1000, height: 620))

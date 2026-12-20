@@ -23,6 +23,14 @@ public struct IssueListing: Equatable {
     public static let noColumnTitle = "ohne Spalte"
     public static let noLabelTitle = "ohne Label"
 
+    /// Überschrift für die Oberfläche. `noColumnTitle`/`noLabelTitle` sind zugleich Gruppen-Schlüssel
+    /// (Sortierung, `IssueGroup.id`) und bleiben deutsch; nur die Anzeige wird übersetzt.
+    public static func displayTitle(_ title: String) -> String {
+        if title == noColumnTitle { return L10n.t("ohne Spalte") }
+        if title == noLabelTitle { return L10n.t("ohne Label") }
+        return title
+    }
+
     public let mode: Mode
     public let groups: [IssueGroup]
     public let collapsed: [IssueGroup]

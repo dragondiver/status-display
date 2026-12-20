@@ -64,7 +64,7 @@ public enum BoardWindowRenderer {
     private static func drawAgents(_ ctx: CGContext, _ s: BoardState, _ l: BoardWindowLayout, _ zone: CGRect) {
         let x0 = zone.minX + L.padding
         let right = zone.maxX - L.padding
-        text(ctx, "AGENTEN", x: x0, baseline: L.headerBaseline, size: F.header, color: R.muted)
+        text(ctx, L10n.t("AGENTEN"), x: x0, baseline: L.headerBaseline, size: F.header, color: R.muted)
         for (i, a) in l.agentRows.enumerated() {
             let baseline = L.rowBaseline(i)
             let color = R.stateColor(a)
@@ -86,7 +86,7 @@ public enum BoardWindowRenderer {
                  maxWidth: available - labelWidth)
         }
         if l.agentMore > 0 {
-            text(ctx, "+\(l.agentMore) weitere", x: x0 + 12, baseline: L.rowBaseline(l.agentRows.count),
+            text(ctx, L10n.f("+%lld weitere", l.agentMore), x: x0 + 12, baseline: L.rowBaseline(l.agentRows.count),
                  size: F.note, color: R.muted)
         }
     }
@@ -102,7 +102,7 @@ public enum BoardWindowRenderer {
         }
         let headerWidth = text(ctx, "PRs", x: x0, baseline: L.headerBaseline, size: F.header, color: R.muted)
         if z.isStale, let t = z.lastSuccess {
-            text(ctx, "Stand \(BoardText.clock(t))", x: x0 + headerWidth + 6, baseline: L.headerBaseline,
+            text(ctx, L10n.f("Stand %@", BoardText.clock(t)), x: x0 + headerWidth + 6, baseline: L.headerBaseline,
                  size: F.header, color: R.grey)
         }
         guard z.lastSuccess != nil else {
@@ -110,11 +110,11 @@ public enum BoardWindowRenderer {
             return
         }
         guard !z.rows.isEmpty || !z.hiddenReviews.isEmpty else {
-            text(ctx, "keine PRs", x: x0, baseline: L.rowBaseline(0), size: F.row, color: R.muted)
+            text(ctx, L10n.t("keine PRs"), x: x0, baseline: L.rowBaseline(0), size: F.row, color: R.muted)
             return
         }
-        rightAligned(ctx, "Review", right: l.prReviewRight, baseline: L.headerBaseline, size: F.header, color: R.muted)
-        rightAligned(ctx, "Offen", right: l.prMineRight, baseline: L.headerBaseline, size: F.header, color: R.muted)
+        rightAligned(ctx, L10n.t("Review"), right: l.prReviewRight, baseline: L.headerBaseline, size: F.header, color: R.muted)
+        rightAligned(ctx, L10n.t("Offen"), right: l.prMineRight, baseline: L.headerBaseline, size: F.header, color: R.muted)
 
         let c = z.isStale ? R.grey : R.white
         var index = 0
@@ -132,7 +132,7 @@ public enum BoardWindowRenderer {
             index += 1
         }
         if l.prMore > 0 {
-            text(ctx, "+\(l.prMore) weitere", x: l.prRepoX, baseline: L.rowBaseline(index), size: F.note, color: R.muted)
+            text(ctx, L10n.f("+%lld weitere", l.prMore), x: l.prRepoX, baseline: L.rowBaseline(index), size: F.note, color: R.muted)
             index += 1
         }
         if let hint = l.prHiddenHint {

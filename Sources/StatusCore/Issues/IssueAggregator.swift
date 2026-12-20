@@ -54,17 +54,17 @@ public struct IssueAggregator: Equatable {
     public func footerLines(hosts: [String]) -> [String] {
         var lines: [String] = []
         for host in hosts {
-            if let error = errors[host] { lines.append("\(host): Issues: \(error.message)") }
+            if let error = errors[host] { lines.append(L10n.f("%@: Issues: %@", host, error.message)) }
             guard let snapshot = snapshots[host] else { continue }
             switch snapshot.board {
             case .missingScope:
-                lines.append("\(host): \(GitHubError.missingScope("read:project").message) (Board-Spalten fehlen)")
+                lines.append(L10n.f("%@: %@ (Board-Spalten fehlen)", host, GitHubError.missingScope("read:project").message))
             case .failed(let message):
-                lines.append("\(host): Board: \(message)")
+                lines.append(L10n.f("%@: Board: %@", host, message))
             case .loaded, .notApplicable:
                 break
             }
-            for warning in snapshot.warnings { lines.append("\(host): Issues, Hinweis: \(warning)") }
+            for warning in snapshot.warnings { lines.append(L10n.f("%@: Issues, Hinweis: %@", host, warning)) }
         }
         return lines
     }

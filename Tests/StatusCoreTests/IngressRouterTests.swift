@@ -45,7 +45,7 @@ final class IngressRouterTests: XCTestCase {
         let r = router().handle(req("POST", "/v1/events",
             body: #"{"source":"a","session":"b","state":"running","path":"beispiel"}"#))
         XCTAssertEqual(r.status, 400)
-        XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("absoluter Pfad"))
+        XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("absolute path"))
         XCTAssertTrue(events.isEmpty)
     }
 
@@ -53,7 +53,7 @@ final class IngressRouterTests: XCTestCase {
         XCTAssertEqual(router().handle(req("POST", "/v1/events", body: "{kaputt")).status, 400)
         let r = router().handle(req("POST", "/v1/events", body: #"{"source":"a","session":"b","state":"busy"}"#))
         XCTAssertEqual(r.status, 400)
-        XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("unbekannter Zustand"))
+        XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("unknown state"))
         XCTAssertTrue(events.isEmpty)
     }
 
@@ -69,7 +69,7 @@ final class IngressRouterTests: XCTestCase {
         for minutes in ["-5", "0", "1e308"] {
             let r = router().handle(req("POST", "/v1/status", body: #"{"preset":"deep-focus","minutes":\#(minutes)}"#))
             XCTAssertEqual(r.status, 400, "minutes=\(minutes)")
-            XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("ungültige Dauer"), "minutes=\(minutes)")
+            XCTAssertTrue(String(decoding: r.body, as: UTF8.self).contains("invalid duration"), "minutes=\(minutes)")
         }
         XCTAssertTrue(statuses.isEmpty)
     }

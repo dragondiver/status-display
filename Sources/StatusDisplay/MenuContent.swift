@@ -6,7 +6,7 @@ struct MenuContent: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Text("\(model.status.preset.name) · \(BoardText.since(model.status.since, now: Date()))")
+        Text(verbatim: "\(model.status.preset.displayName) · \(BoardText.since(model.status.since, now: Date()))")
         if let m = model.nextMeeting {
             let label = "\(BoardText.meetingCountdown(m, now: Date())) · \(m.title)"
             if let url = m.joinURL {
@@ -21,9 +21,9 @@ struct MenuContent: View {
         Section("Agenten") {
             if model.agents.isEmpty { Text("keine") }
             ForEach(model.agents) { agent in
-                Menu("\(agent.name) – \(BoardText.agentLabel(agent, now: Date()))") {
+                Menu(String("\(agent.name) – \(BoardText.agentLabel(agent, now: Date()))")) {
                     if let detail = agent.detail { Text(detail) }
-                    Text("Quelle: \(agent.source)")
+                    Text(verbatim: L10n.f("Quelle: %@", agent.source))
                     if let url = agent.url { Button("Öffnen") { NSWorkspace.shared.open(url) } }
                     Button("Entfernen") { model.dismissAgent(agent.id) }
                 }
@@ -43,19 +43,19 @@ struct MenuContent: View {
                 hiddenReviewsMenu(zone.hiddenReviews)
             }
             ForEach(model.settings.hosts, id: \.self) { host in
-                if let warning = model.prs.snapshots[host]?.warning { Text("\(host): Hinweis: \(warning)") }
-                if let error = model.prs.errors[host] { Text("\(host): \(error.message)") }
+                if let warning = model.prs.snapshots[host]?.warning { Text(verbatim: L10n.f("%@: Hinweis: %@", host, warning)) }
+                if let error = model.prs.errors[host] { Text(verbatim: "\(host): \(error.message)") }
             }
             Button("Aktualisieren") { Task { await model.refreshAll() } }
         }
 
         Divider()
         if let code = model.hidOpenError {
-            Text("HID-Zugriff fehlgeschlagen (IOReturn \(String(format: "0x%08X", UInt32(bitPattern: code))))")
+            Text(verbatim: L10n.f("HID-Zugriff fehlgeschlagen (IOReturn %@)", String(format: "0x%08X", UInt32(bitPattern: code))))
         } else {
-            Text(model.displayState == .connected ? "Display verbunden" : "Display nicht gefunden")
+            Text(verbatim: model.displayState == .connected ? L10n.t("Display verbunden") : L10n.t("Display nicht gefunden"))
         }
-        if case .failed(let message) = model.serverState { Text("Server: \(message)") }
+        if case .failed(let message) = model.serverState { Text(verbatim: L10n.f("Server: %@", message)) }
         Button("Dashboard öffnen") { model.showDashboard() }
         Button("Board-Fenster anzeigen") { model.showBoardWindow() }
         SettingsOpener()
@@ -64,9 +64,9 @@ struct MenuContent: View {
 
     @ViewBuilder
     private func repoMenu(_ row: PRRow) -> some View {
-        Menu("\(row.ciFailing ? "● " : "")\(row.repository) – \(row.toReview) zu reviewen · \(row.mine) offen\(row.questions > 0 ? " · \(row.questions) Fragen" : "")") {
+        Menu(repoTitle(row)) {
             let pulls = pullRequests(forRepoKey: row.repoKey)
-            if pulls.isEmpty && row.approvedReviews.isEmpty { Text(row.questions > 0 ? "keine PRs" : "keine") }
+            if pulls.isEmpty && row.approvedReviews.isEmpty { Text(row.questions > 0 ? L10n.t("keine PRs") : L10n.t("keine")) }
             ForEach(pulls) { pr in
                 Button(prLabel(pr)) {
                     NSWorkspace.shared.open(pr.url)
@@ -78,13 +78,22 @@ struct MenuContent: View {
         }
     }
 
+    private func repoTitle(_ row: PRRow) -> String {
+        var title = (row.ciFailing ? "● " : "") + row.repository + " – "
+            + L10n.f("%lld zu reviewen · %lld offen", row.toReview, row.mine)
+        if row.questions > 0 {
+            title += " · " + (row.questions == 1 ? L10n.t("1 Frage") : L10n.f("%lld Fragen", row.questions))
+        }
+        return title
+    }
+
     /// Zeilenbeschriftung für einen PR im Menü: roter Punkt bei roter CI (nie bei Drafts,
     /// status-display#49), „Extra · “ bei einer
     /// ausdrücklichen Zusatzanfrage an mich (Entscheidung Florian, 28.09.2026, status-display#21),
     /// „Draft · “ bei einem Entwurf, dann `#Nummer Titel`.
     private func prLabel(_ pr: PullRequest) -> String {
-        (pr.ciFailing && !pr.isDraft ? "● " : "") + (pr.hasExtraRequestForMe ? "Extra · " : "")
-            + (pr.isDraft ? "Draft · " : "") + "#\(pr.number) \(pr.title)"
+        (pr.ciFailing && !pr.isDraft ? "● " : "") + (pr.hasExtraRequestForMe ? L10n.t("Extra") + " · " : "")
+            + (pr.isDraft ? L10n.t("Draft") + " · " : "") + "#\(pr.number) \(pr.title)"
     }
 
     /// Review-Requests, für die `needsMyReview == false` ist (Code-Owner-Anfrage, die schon durch
@@ -92,9 +101,9 @@ struct MenuContent: View {
     /// sichtbar (Entscheidung Florian, 28.09.2026, status-display#21).
     @ViewBuilder
     private func approvedReviewsMenu(_ reviews: [PullRequest]) -> some View {
-        Menu("Schon freigegeben · \(reviews.count)") {
+        Menu(L10n.f("Schon freigegeben · %lld", reviews.count)) {
             ForEach(reviews) { pr in
-                Button("#\(pr.number) \(pr.title)") {
+                Button(String("#\(pr.number) \(pr.title)")) {
                     NSWorkspace.shared.open(pr.url)
                 }
             }
@@ -107,9 +116,9 @@ struct MenuContent: View {
     /// `PRAggregator.zone` liefert sie deshalb gar nicht erst in `hiddenReviews`.
     @ViewBuilder
     private func hiddenReviewsMenu(_ reviews: [PullRequest]) -> some View {
-        Menu("Ausgeblendet · \(reviews.count) zu reviewen") {
+        Menu(L10n.f("Ausgeblendet · %lld zu reviewen", reviews.count)) {
             ForEach(reviews) { pr in
-                Button((pr.ciFailing && !pr.isDraft ? "● " : "") + (pr.hasExtraRequestForMe ? "Extra · " : "")
+                Button((pr.ciFailing && !pr.isDraft ? "● " : "") + (pr.hasExtraRequestForMe ? L10n.t("Extra") + " · " : "")
                        + "\(pr.repository) #\(pr.number) \(pr.title)") {
                     NSWorkspace.shared.open(pr.url)
                 }

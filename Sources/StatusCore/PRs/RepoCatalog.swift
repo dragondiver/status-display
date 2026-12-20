@@ -31,7 +31,7 @@ public enum RepoCatalogAPI {
     public static func parse(_ data: Data) throws -> Page {
         guard let response = try? JSONDecoder().decode(Response.self, from: data) else { throw GitHubError.decoding }
         guard let d = response.data else {
-            throw GitHubError.graphql(response.errors?.first?.message ?? "keine Daten")
+            throw GitHubError.graphql(response.errors?.first?.message ?? L10n.t("keine Daten"))
         }
         let repos = d.viewer.repositories.nodes.compactMap { node -> String? in
             guard let node, node.isArchived != true, let name = node.nameWithOwner else { return nil }
@@ -68,7 +68,7 @@ public struct RepoCatalogService {
     public func fetch(host: String) async throws -> [String] {
         // Wie PRService.fetch: GitHubAPI.graphqlURL erzwingt seine URL, also vorher prüfen.
         guard host == "github.com" || URL(string: "https://\(host)/api/graphql") != nil else {
-            throw GitHubError.graphql("ungültiger Host")
+            throw GitHubError.graphql(L10n.t("ungültiger Host"))
         }
         let tokens = self.tokens
         let token = try await Task.detached {

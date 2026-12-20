@@ -33,7 +33,7 @@ public enum HookEventMapper {
             detail = message
         case "PermissionRequest":
             state = "waiting"
-            detail = (obj["tool_name"] as? String).map { "wartet auf Freigabe: \($0)" }
+            detail = (obj["tool_name"] as? String).map { L10n.f("wartet auf Freigabe: %@", $0) }
         case "Stop":
             state = "done"
         case "SessionEnd":

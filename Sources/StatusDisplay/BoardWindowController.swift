@@ -80,7 +80,7 @@ final class BoardWindowController: NSObject, NSWindowDelegate {
         let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 130),
                            styleMask: [.titled, .closable, .miniaturizable, .resizable],
                            backing: .buffered, defer: false)
-        win.title = "Board"
+        win.title = L10n.t("Board")
         // Kein festes Seitenverhältnis mehr (status-display#38); die Mindestgröße hält Statusname und
         // Uhr auseinander und lässt Platz für vier Tabellenzeilen.
         win.contentMinSize = BoardWindowLayout.minimumSize

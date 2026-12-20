@@ -15,9 +15,9 @@ public enum GitBranch: Equatable {
     public var text: String {
         switch self {
         case .branch(let name): return name
-        case .detached(let commit): return "detached \(commit)"
+        case .detached(let commit): return L10n.f("detached %@", commit)
         case .noRepository: return "–"
-        case .unknown(let reason): return "unbekannt (\(reason))"
+        case .unknown(let reason): return L10n.f("unbekannt (%@)", reason)
         }
     }
 
@@ -33,19 +33,19 @@ public enum GitBranch: Equatable {
         switch head.status {
         case 0:
             let name = head.output.trimmingCharacters(in: .whitespacesAndNewlines)
-            return name.isEmpty ? .unknown("keine Ausgabe") : .branch(name)
+            return name.isEmpty ? .unknown(L10n.t("keine Ausgabe")) : .branch(name)
         case 1:
             guard let commit = run(["rev-parse", "--short", "HEAD"]) else { return .unknown(noAnswer) }
             let sha = commit.output.trimmingCharacters(in: .whitespacesAndNewlines)
-            return commit.status == 0 && !sha.isEmpty ? .detached(sha) : .unknown("HEAD nicht lesbar")
+            return commit.status == 0 && !sha.isEmpty ? .detached(sha) : .unknown(L10n.t("HEAD nicht lesbar"))
         case 128:
             return .noRepository
         default:
-            return .unknown("git-Status \(head.status)")
+            return .unknown(L10n.f("git-Status %lld", Int(head.status)))
         }
     }
 
-    static let noAnswer = "git antwortet nicht"
+    static var noAnswer: String { L10n.t("git antwortet nicht") }
 
     /// Menüleisten-Apps haben keinen Shell-PATH, daher feste Suchpfade (wie bei `gh`).
     public static let gitCandidates = ["/usr/bin/git", "/opt/homebrew/bin/git", "/usr/local/bin/git"]
@@ -54,7 +54,7 @@ public enum GitBranch: Equatable {
     public static func read(path: String, candidates: [String] = gitCandidates,
                             timeout: TimeInterval = 2) -> GitBranch {
         guard let git = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
-            return .unknown("git nicht gefunden")
+            return .unknown(L10n.t("git nicht gefunden"))
         }
         return resolve { arguments in
             runProcess(git, ["-C", path] + arguments, timeout: timeout)

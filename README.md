@@ -12,9 +12,13 @@ Spec (German): `docs/superpowers/specs/2026-09-27-status-display-mac-app-design.
 
 ## If you do not have an AJAZZ AKP02
 
-The app also works without the display. As long as no AKP02 is connected, it shows the board in a normal window, the "Board-Fenster". This is the default setting ("Automatisch" under Settings → "Board-Fenster"). You can also choose "Immer" (always) or "Nie" (never), and keep the window on top of other windows. The menu bar item and the dashboard window need no AKP02 either.
+The app also works without the display. As long as no AKP02 is connected, it shows the board in a normal window, the "Board Window". This is the default setting ("Automatic" under Settings → "Board Window"). You can also choose "Always" or "Never", and keep the window on top of other windows ("Always on top"). The menu bar item and the dashboard window need no AKP02 either.
 
-The user interface, the code comments and the docs are German. Issues and pull requests in English or German are welcome.
+## Language
+
+The user interface is available in German and English. It follows the language list of macOS: macOS takes the first language in your list that the app has. The app has German and English; if neither is in your list, it is English. The labels in this file are the English ones. The code comments and the docs are German. Issues and pull requests in English or German are welcome.
+
+To set the language for this app only, without changing the language of the whole Mac: System Settings → General → Language & Region → Applications, add StatusDisplay, pick a language, and restart the app. The texts of the local server and the MCP tool (`/v1/*`, `/mcp`) are always English.
 
 ## Build
 
@@ -26,19 +30,19 @@ The app is signed ad hoc. On another Mac, start it once with a right-click → O
 ## Setup
 
 1. Copy `StatusDisplay.app` to `/Applications` and start it once with a right-click → Open.
-2. Settings → "Allgemein" (General): enter the GitHub hosts (`github.com` and/or a GHE host).
+2. Settings → "General": enter the GitHub hosts (`github.com` and/or a GHE host).
    Requirement: `gh auth login --hostname <host>`.
-3. Settings → "Agenten" (Agents): copy the blocks for Claude Code (`~/.claude/settings.json`),
+3. Settings → "Agents": copy the blocks for Claude Code (`~/.claude/settings.json`),
    Codex (`~/.codex/hooks.json`) and MCP clients and paste them into the config files. Codex hooks are
    on by default. The extra `~/.codex/config.toml` block is only needed if another
    configuration turned them off before.
-4. Optional: "Bei Anmeldung starten" (start at login).
+4. Optional: "Launch at login".
 
 ## Dashboard
 
-Menu → "Dashboard öffnen" (open dashboard): a window with three columns (sidebar, list, details). The sidebar
-has four areas: "Wartet auf dich" (waiting for you), "Code-Owner-Reviews", "Deine PRs" (your PRs), "Schon freigegeben" (already approved).
-Below them are the repos, and in the section "Agenten" one row for each agent. Keyboard: ⌘R refresh,
+Menu → "Open Dashboard": a window with three columns (sidebar, list, details). The sidebar
+has four areas: "Waiting for you", "Code owner reviews", "Your PRs", "Already approved".
+Below them are the repos, and in the section "Agents" one row for each agent. Keyboard: ⌘R refresh,
 ⌘1–⌘4 areas, Enter or double-click opens the PR. While the dashboard window or the board window is open,
 the app shows a Dock icon. Design basis: `PRODUCT.md` and
 `docs/design/dashboard-prototypen.html` (design B).
@@ -54,14 +58,14 @@ at the top.
 On github.com the issues are grouped by the column in the board "Development" (In Progress, Ready,
 Review, Inbox, Backlog). Watching and Ideas are collapsed into one row. A row shows
 the number and the title, below it Autonomy, and on the right Priority. On the right of the detail view are the column, Autonomy,
-Priority, the assignees and the linked PR, and the buttons "Auf GitHub öffnen" (open on GitHub) and "Im Board öffnen" (open in the board).
-If an issue has no card or no column, it is listed under "ohne Spalte" (no column).
+Priority, the assignees and the linked PR, and the buttons "Open on GitHub" and "Open in Project Board".
+If an issue has no card or no column, it is listed under "no column".
 
-Issues with the label `question` are orange and carry the tag "Frage" (question). They are listed under
-"Wartet auf dich" and count in the orange review number, also on the AKP02 and in the board window.
+Issues with the label `question` are orange and carry the tag "Question". They are listed under
+"Waiting for you" and count in the orange review number, also on the AKP02 and in the board window.
 
 Without a board (hosts other than github.com), the issues are grouped by label, and issues without a label
-are listed under "ohne Label" (no label). The same applies if the token lacks the `read:project` permission. The
+are listed under "no label". The same applies if the token lacks the `read:project` permission. The
 footer then shows `gh auth refresh -s read:project`. Errors while fetching are also shown in the footer.
 
 Issues and board come at the same interval as the PRs (every 2 minutes), and ⌘R fetches both. The app reads your own repos
@@ -79,7 +83,7 @@ All requests go to `http://127.0.0.1:47615` with
 | POST | `/v1/status` | `{"preset":"deep-focus","minutes":60}`, minutes optional, valid is (0, 1440] |
 | POST | `/mcp` | MCP (Streamable HTTP), tool `report_status` (optional `path`, absolute) |
 
-The port (Settings → "Agenten") is free to choose between 1024 and 65535. A GitHub host
+The port (Settings → "Agents") is free to choose between 1024 and 65535. A GitHub host
 is normalised when you enter it (the scheme `http(s)://` and a trailing `/` are removed,
 lower case).
 
@@ -87,14 +91,17 @@ lower case).
 
     StatusDisplay hook claude-code|codex   # called by hooks, reads stdin
     StatusDisplay preview board.png        # render a sample image
-    StatusDisplay preview-window fenster.png 480 110 [--ohne-agenten]  # board window in point size, 2×
+    StatusDisplay preview-window window.png 480 110 [--no-agents]  # board window in point size, 2×
     StatusDisplay display-test             # 15 s of colour fields on the panel
     StatusDisplay version
+
+The language for a single run (for example the previews) can be set with
+`StatusDisplay -AppleLanguages "(en)" preview board.png` (or `(de)`). This does not change any setting.
 
 The hooks do not call the binary directly. They call the fixed entry point
 `~/Library/Application Support/status-display/hook`. The app rewrites this small
 shell script at every start (`exec '<path of the binary>' hook "$@"`), so that moving
-the app does not break the entries in `~/.claude`/`~/.codex`. Settings → "Agenten" shows the block to copy.
+the app does not break the entries in `~/.claude`/`~/.codex`. Settings → "Agents" shows the block to copy.
 
 ## Licence
 

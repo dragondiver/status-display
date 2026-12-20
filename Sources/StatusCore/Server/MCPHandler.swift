@@ -5,26 +5,26 @@ public final class MCPHandler {
     public static let toolName = "report_status"
 
     static let instructions = """
-    Melde deinen Arbeitszustand mit report_status: state=running, wenn du mit einer Aufgabe \
-    beginnst; waiting, wenn du auf eine Antwort oder Freigabe des Menschen wartest; done, wenn \
-    die Aufgabe fertig ist; error bei Abbruch; ended, wenn die Sitzung endet. name ist ein \
-    kurzer Projektname, path (optional) der absolute Pfad deines Arbeitsverzeichnisses.
+    Report your working state with report_status: state=running when you start a task; \
+    waiting when you wait for an answer or approval from the human; done when the task is \
+    finished; error when you abort; ended when the session ends. name is a short project name, \
+    path (optional) the absolute path of your working directory.
     """
 
     static let toolDefinition: [String: Any] = [
         "name": toolName,
-        "description": "Meldet den eigenen Arbeitszustand an das Status-Display auf dem Schreibtisch.",
+        "description": "Reports your own working state to the status display on the desk.",
         "inputSchema": [
             "type": "object",
             "properties": [
                 "state": ["type": "string", "enum": AgentEvent.states,
-                          "description": "running | waiting (auf den Menschen) | done | error | ended"],
-                "name": ["type": "string", "description": "kurzer Projektname"],
+                          "description": "running | waiting (for the human) | done | error | ended"],
+                "name": ["type": "string", "description": "short project name"],
                 "project": ["type": "string"],
-                "detail": ["type": "string", "description": "eine Zeile, z. B. worauf du wartest"],
-                "url": ["type": "string", "description": "Link zum PR, Issue oder zur Sitzung"],
+                "detail": ["type": "string", "description": "one line, e.g. what you are waiting for"],
+                "url": ["type": "string", "description": "link to the PR, issue or session"],
                 "path": ["type": "string",
-                         "description": "absoluter Pfad des Arbeitsverzeichnisses, z. B. /Users/name/projekt"],
+                         "description": "absolute path of the working directory, e.g. /Users/name/project"],
             ],
             "required": ["state", "name"],
         ] as [String: Any],
@@ -40,7 +40,7 @@ public final class MCPHandler {
     public init(onEvent: @escaping (AgentEvent) -> Void) { self.onEvent = onEvent }
 
     public func handle(_ request: HTTPRequest) -> HTTPResponse {
-        guard request.method == "POST" else { return .json(405, ["error": "nur POST"]) }
+        guard request.method == "POST" else { return .json(405, ["error": "POST only"]) }
         guard let message = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] else {
             return rpcError(id: NSNull(), code: -32700, "parse error")
         }
@@ -77,7 +77,7 @@ public final class MCPHandler {
             return rpcResult(id: id, ["tools": [Self.toolDefinition]])
         case "tools/call":
             guard params["name"] as? String == Self.toolName else {
-                return rpcError(id: id, code: -32602, "unbekanntes Tool")
+                return rpcError(id: id, code: -32602, "unknown tool")
             }
             let args = params["arguments"] as? [String: Any] ?? [:]
             let name = args["name"] as? String ?? ""

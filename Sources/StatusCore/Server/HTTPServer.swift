@@ -50,7 +50,7 @@ public final class HTTPServer {
             case .ready:
                 self?.boundPortBox.value = l.port?.rawValue
                 self?.onStateChange?(.ready)
-            case .failed(let error): self?.onStateChange?(.failed("Port \(self?.port ?? 0): \(error)"))
+            case .failed(let error): self?.onStateChange?(.failed(L10n.f("Port %lld: %@", Int(self?.port ?? 0), "\(error)")))
             default: break
             }
         }
@@ -92,7 +92,7 @@ public final class HTTPServer {
                 self.respond(c, self.handler(request), state: state)
             case .invalid:
                 timeoutItem.cancel()
-                self.respond(c, .json(400, ["error": "ungültige Anfrage"]), state: state)
+                self.respond(c, .json(400, ["error": "invalid request"]), state: state)
             case .incomplete:
                 if isComplete || error != nil {
                     timeoutItem.cancel()

@@ -19,13 +19,13 @@ public enum StatusMenuBuilder {
     }
 
     /// Reihenfolge und Beschriftung wie in der bestehenden Menüleiste (status-display, vor #33).
-    public static let durationChoices: [DurationChoice] = [
-        DurationChoice(title: "Ohne Ende", duration: nil, untilEndOfDay: false),
-        DurationChoice(title: "30 Minuten", duration: 1800, untilEndOfDay: false),
-        DurationChoice(title: "1 Stunde", duration: 3600, untilEndOfDay: false),
-        DurationChoice(title: "2 Stunden", duration: 7200, untilEndOfDay: false),
-        DurationChoice(title: "Bis Tagesende", duration: nil, untilEndOfDay: true),
-    ]
+    public static var durationChoices: [DurationChoice] { [
+        DurationChoice(title: L10n.t("Ohne Ende"), duration: nil, untilEndOfDay: false),
+        DurationChoice(title: L10n.t("30 Minuten"), duration: 1800, untilEndOfDay: false),
+        DurationChoice(title: L10n.t("1 Stunde"), duration: 3600, untilEndOfDay: false),
+        DurationChoice(title: L10n.t("2 Stunden"), duration: 7200, untilEndOfDay: false),
+        DurationChoice(title: L10n.t("Bis Tagesende"), duration: nil, untilEndOfDay: true),
+    ] }
 
     /// Ein Status-Preset mit seinem Dauer-Untermenü.
     public struct Entry: Equatable {
@@ -36,6 +36,6 @@ public enum StatusMenuBuilder {
 
     /// Ein Eintrag pro Preset, in der übergebenen Reihenfolge, jeweils mit allen `durationChoices`.
     public static func entries(presets: [StatusPreset]) -> [Entry] {
-        presets.map { Entry(presetID: $0.id, presetName: $0.name, choices: durationChoices) }
+        presets.map { Entry(presetID: $0.id, presetName: $0.displayName, choices: durationChoices) }
     }
 }

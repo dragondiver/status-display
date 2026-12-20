@@ -14,10 +14,10 @@ public enum DashboardSection: Int, CaseIterable, Identifiable, Equatable {
 
     public var title: String {
         switch self {
-        case .waiting: return "Wartet auf dich"
-        case .codeOwner: return "Code-Owner-Reviews"
-        case .mine: return "Deine PRs"
-        case .approved: return "Schon freigegeben"
+        case .waiting: return L10n.t("Wartet auf dich")
+        case .codeOwner: return L10n.t("Code-Owner-Reviews")
+        case .mine: return L10n.t("Deine PRs")
+        case .approved: return L10n.t("Schon freigegeben")
         }
     }
 
@@ -56,16 +56,16 @@ public enum DashboardTag: String, Equatable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .extra: return "Extra"
-        case .codeOwner: return "Code-Owner"
-        case .ciFailing: return "CI rot"
-        case .changesRequested: return "Änderungen angefordert"
-        case .conflict: return "Konflikt"
-        case .draft: return "Draft"
-        case .agentWaiting: return "wartet"
-        case .agentError: return "Fehler"
-        case .agentStale: return "unklar"
-        case .question: return "Frage"
+        case .extra: return L10n.t("Extra")
+        case .codeOwner: return L10n.t("Code-Owner")
+        case .ciFailing: return L10n.t("CI rot")
+        case .changesRequested: return L10n.t("Änderungen angefordert")
+        case .conflict: return L10n.t("Konflikt")
+        case .draft: return L10n.t("Draft")
+        case .agentWaiting: return L10n.t("wartet")
+        case .agentError: return L10n.t("Fehler")
+        case .agentStale: return L10n.t("unklar")
+        case .question: return L10n.t("Frage")
         }
     }
 }
@@ -254,7 +254,7 @@ public struct Dashboard: Equatable {
     }
 
     /// Überschrift des Leerzustands von „Wartet auf dich“.
-    public var emptyTitle: String { hasPRData ? "Nichts wartet auf dich." : "Noch keine Daten von GitHub." }
+    public var emptyTitle: String { hasPRData ? L10n.t("Nichts wartet auf dich.") : L10n.t("Noch keine Daten von GitHub.") }
 
     /// Kurze Zusammenfassung unter dem Leerzustand, z. B. „3 Code-Owner-Reviews offen · 1 eigener
     /// PR offen · 2 Agenten laufen“.
@@ -262,16 +262,17 @@ public struct Dashboard: Equatable {
         var parts: [String] = []
         let running = agents.filter { $0.urgency == .agentRunning }.count
         if !codeOwner.isEmpty {
-            parts.append(codeOwner.count == 1 ? "1 Code-Owner-Review offen" : "\(codeOwner.count) Code-Owner-Reviews offen")
+            parts.append(codeOwner.count == 1 ? L10n.t("1 Code-Owner-Review offen")
+                                           : L10n.f("%lld Code-Owner-Reviews offen", codeOwner.count))
         }
-        if !mine.isEmpty { parts.append(mine.count == 1 ? "1 eigener PR offen" : "\(mine.count) eigene PRs offen") }
-        if running > 0 { parts.append(running == 1 ? "1 Agent läuft" : "\(running) Agenten laufen") }
+        if !mine.isEmpty { parts.append(mine.count == 1 ? L10n.t("1 eigener PR offen") : L10n.f("%lld eigene PRs offen", mine.count)) }
+        if running > 0 { parts.append(running == 1 ? L10n.t("1 Agent läuft") : L10n.f("%lld Agenten laufen", running)) }
         if !approved.isEmpty {
-            parts.append(approved.count == 1 ? "1 Review schon von anderen erledigt"
-                                             : "\(approved.count) Reviews schon von anderen erledigt")
+            parts.append(approved.count == 1 ? L10n.t("1 Review schon von anderen erledigt")
+                                             : L10n.f("%lld Reviews schon von anderen erledigt", approved.count))
         }
-        if !hiddenReviews.isEmpty { parts.append("\(hiddenReviews.count) in ausgeblendeten Repos") }
-        return parts.isEmpty ? "Keine offenen PRs, keine laufenden Agenten." : parts.joined(separator: " · ")
+        if !hiddenReviews.isEmpty { parts.append(L10n.f("%lld in ausgeblendeten Repos", hiddenReviews.count)) }
+        return parts.isEmpty ? L10n.t("Keine offenen PRs, keine laufenden Agenten.") : parts.joined(separator: " · ")
     }
 
     public static func build(prs: PRAggregator, agents: [AgentActivity], now: Date, hosts: [String],
