@@ -131,4 +131,22 @@ final class JiraServiceTests: XCTestCase {
         XCTAssertEqual(snap.error, "HTTP 401")
         XCTAssertEqual(snap.issues, [])
     }
+
+    // MARK: weitere Treffer (status-display#84)
+
+    func testHasMoreResultsFromIsLastAndToken() {
+        XCTAssertTrue(JiraService.hasMoreResults(in: Data(#"{"issues":[],"isLast":false,"nextPageToken":"abc"}"#.utf8)))
+        XCTAssertFalse(JiraService.hasMoreResults(in: Data(#"{"issues":[],"isLast":true}"#.utf8)))
+        XCTAssertTrue(JiraService.hasMoreResults(in: Data(#"{"issues":[],"nextPageToken":"abc"}"#.utf8)))
+        XCTAssertFalse(JiraService.hasMoreResults(in: Data(#"{"issues":[]}"#.utf8)))
+        XCTAssertFalse(JiraService.hasMoreResults(in: Data("kaputt".utf8)))
+    }
+
+    func testAggregatorNoticeLineOnlyWhenMore() {
+        var agg = JiraAggregator()
+        agg.record(JiraSnapshot(issues: [], fetchedAt: Date(), error: nil, hasMore: true), for: "a.net")
+        agg.record(JiraSnapshot(issues: [], fetchedAt: Date(), error: nil), for: "b.net")
+        XCTAssertEqual(agg.noticeLines, ["a.net: mehr als 0 Tickets, Liste unvollständig"])
+        XCTAssertTrue(agg.errorLines.isEmpty)
+    }
 }

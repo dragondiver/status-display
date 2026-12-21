@@ -191,7 +191,7 @@ final class EnglishTextTests: XCTestCase {
         XCTAssertEqual(GitBranch.read(path: "/x", candidates: ["/nonexistent/git"]).text, "unknown (git not found)")
     }
 
-    func testHookTextAndServerTextsStayEnglishInBothLanguages() throws {
+    func testHookDetailIsTranslatedAndEventErrorsAreAlwaysEnglish() throws {
         let payload = #"{"hook_event_name":"PermissionRequest","session_id":"s","cwd":"/a/b","tool_name":"Bash"}"#
         let event = try HookEventMapper.event(source: "codex", payload: Data(payload.utf8))
         XCTAssertEqual(event?.detail, "waiting for approval: Bash")

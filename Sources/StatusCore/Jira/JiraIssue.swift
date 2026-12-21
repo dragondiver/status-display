@@ -29,9 +29,11 @@ public struct JiraSnapshot: Equatable {
     public var issues: [JiraIssue]
     public var fetchedAt: Date
     public var error: String?
+    /// Jira meldet weitere Treffer, die nicht geladen wurden (`isLast == false`, #84).
+    public var hasMore: Bool
 
-    public init(issues: [JiraIssue], fetchedAt: Date, error: String?) {
-        self.issues = issues; self.fetchedAt = fetchedAt; self.error = error
+    public init(issues: [JiraIssue], fetchedAt: Date, error: String?, hasMore: Bool = false) {
+        self.issues = issues; self.fetchedAt = fetchedAt; self.error = error; self.hasMore = hasMore
     }
 
     public static let empty = JiraSnapshot(issues: [], fetchedAt: .distantPast, error: nil)

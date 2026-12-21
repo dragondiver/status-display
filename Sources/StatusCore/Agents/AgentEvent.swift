@@ -28,6 +28,8 @@ public struct AgentEvent: Codable, Equatable {
     public func validate() throws {
         if source.isEmpty { throw AgentEventError.missingField("source") }
         if session.isEmpty { throw AgentEventError.missingField("session") }
+        if source.count > AgentText.idPartLimit { throw AgentEventError.tooLong("source") }
+        if session.count > AgentText.idPartLimit { throw AgentEventError.tooLong("session") }
         guard Self.states.contains(state) else { throw AgentEventError.unknownState(state) }
         // Git und „Im Finder zeigen“ brauchen einen absoluten Pfad; ein relativer hinge vom
         // Arbeitsverzeichnis der App ab. Leer zählt als „nicht angegeben“.
@@ -39,11 +41,13 @@ public enum AgentEventError: Error, Equatable {
     case missingField(String)
     case unknownState(String)
     case relativePath(String)
+    case tooLong(String)
 
     public var message: String {
         switch self {
         case .missingField(let f): return "missing field: \(f)"
         case .unknownState(let s): return "unknown state: \(s) (allowed: \(AgentEvent.states.joined(separator: ", ")))"
+        case .tooLong(let f): return "field too long: \(f) (max \(AgentText.idPartLimit) characters)"
         case .relativePath(let p): return "path must be an absolute path (starts with /): \(p)"
         }
     }

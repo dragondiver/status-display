@@ -221,7 +221,9 @@
 "konfliktfrei" = "no conflicts";
 "leer = automatisch" = "empty = automatic";
 "läuft" = "running";
+"mehr als %lld PRs in einer Suche, Liste unvollständig" = "more than %lld PRs in one search, list incomplete";
 "mehr als %lld Issues in einer Suche, Liste unvollständig" = "more than %lld issues in one search, list incomplete";
+"%@: mehr als %lld Tickets, Liste unvollständig" = "%@: more than %lld tickets, list incomplete";
 "noch keine Reviews" = "no reviews yet";
 "normal" = "normal";
 "ohne Label" = "no label";

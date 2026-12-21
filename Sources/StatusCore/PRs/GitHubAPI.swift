@@ -12,11 +12,14 @@ public enum GitHubAPI {
     /// Gemessen am 28.09.2026 auf github.com: Abfragekosten 6 → 8 Punkte pro Abruf.
     public static let checkContextLimit = 50
 
+    /// Treffer je Suche, die eine Abfrage höchstens liefert.
+    public static let searchLimit = 100
+
     public static let query = """
     query {
       viewer { login }
-      review: search(query: "is:open is:pr archived:false review-requested:@me", type: ISSUE, first: 100) { nodes { ...pr } }
-      mine: search(query: "is:open is:pr archived:false author:@me", type: ISSUE, first: 100) { nodes { ...pr } }
+      review: search(query: "is:open is:pr archived:false review-requested:@me", type: ISSUE, first: 100) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
+      mine: search(query: "is:open is:pr archived:false author:@me", type: ISSUE, first: 100) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
     }
     fragment pr on PullRequest {
       number title url repository { nameWithOwner } isDraft reviewDecision
@@ -46,9 +49,13 @@ public enum GitHubAPI {
             throw GitHubError.graphql(response.errors?.first?.message ?? L10n.t("keine Daten"))
         }
         let viewerLogin = d.viewer?.login
+        // Mehr Treffer als geladen: derselbe Hinweis wie bei den Issues, kein Nachladen (#84).
+        let hint = d.review.isTruncated || d.mine.isTruncated
+            ? L10n.f("mehr als %lld PRs in einer Suche, Liste unvollständig", searchLimit) : nil
+        let warning = [response.errors?.first?.message, hint].compactMap { $0 }.joined(separator: "; ")
         return PRSnapshot(host: host, toReview: d.review.nodes.compactMap { pull($0, viewerLogin: viewerLogin) },
                           mine: d.mine.nodes.compactMap { pull($0, viewerLogin: viewerLogin) },
-                          fetchedAt: date, warning: response.errors?.first?.message)
+                          fetchedAt: date, warning: warning.isEmpty ? nil : warning)
     }
 
     private static func pull(_ node: Node?, viewerLogin: String?) -> PullRequest? {
@@ -187,7 +194,13 @@ public enum GitHubAPI {
     private struct Response: Decodable { let data: DataField?; let errors: [GQLError]? }
     private struct GQLError: Decodable { let message: String }
     private struct DataField: Decodable { let viewer: UserRef?; let review: Search; let mine: Search }
-    private struct Search: Decodable { let nodes: [Node?] }
+    private struct Search: Decodable {
+        let nodes: [Node?]
+        let issueCount: Int?
+        let pageInfo: PageInfo?
+        var isTruncated: Bool { pageInfo?.hasNextPage ?? ((issueCount ?? 0) > nodes.count) }
+    }
+    private struct PageInfo: Decodable { let hasNextPage: Bool }
     private struct Node: Decodable {
         let number: Int?; let title: String?; let url: String?
         let repository: Repo?; let commits: Commits?; let isDraft: Bool?

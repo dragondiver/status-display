@@ -3,6 +3,9 @@ import Foundation
 public final class JiraService: JiraFetcher {
     private let session: URLSession
 
+    /// Treffer je Abruf (`maxResults`).
+    public static let pageSize = 100
+
     public init(session: URLSession = .shared) {
         self.session = session
     }
@@ -27,7 +30,7 @@ public final class JiraService: JiraFetcher {
         components.queryItems = [
             URLQueryItem(name: "jql", value: jql),
             URLQueryItem(name: "fields", value: fields),
-            URLQueryItem(name: "maxResults", value: "100"),
+            URLQueryItem(name: "maxResults", value: String(Self.pageSize)),
         ]
         var request = URLRequest(url: components.url!, timeoutInterval: 20)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -48,11 +51,20 @@ public final class JiraService: JiraFetcher {
         }
         do {
             let issues = try Self.parseIssues(from: data, domain: domain)
-            return JiraSnapshot(issues: issues, fetchedAt: Date(), error: nil)
+            return JiraSnapshot(issues: issues, fetchedAt: Date(), error: nil,
+                                hasMore: Self.hasMoreResults(in: data))
         } catch {
             return JiraSnapshot(issues: [], fetchedAt: Date(),
                                 error: L10n.f("Parse-Fehler: %@", error.localizedDescription))
         }
+    }
+
+    /// `/search/jql` blättert mit `nextPageToken`; `isLast == false` oder ein Token heißt: es gibt
+    /// mehr Treffer als geladen. Wir laden keine weiteren Seiten (status-display#84).
+    static func hasMoreResults(in data: Data) -> Bool {
+        guard let page = try? JSONDecoder().decode(PageResponse.self, from: data) else { return false }
+        if let isLast = page.isLast { return !isLast }
+        return page.nextPageToken != nil
     }
 
     static func parseIssues(from data: Data, domain: String) throws -> [JiraIssue] {
@@ -81,6 +93,7 @@ public final class JiraService: JiraFetcher {
 
     // MARK: Codable
 
+    private struct PageResponse: Decodable { var isLast: Bool?; var nextPageToken: String? }
     private struct SearchResponse: Decodable { var issues: [IssueResponse] }
 
     private struct IssueResponse: Decodable {

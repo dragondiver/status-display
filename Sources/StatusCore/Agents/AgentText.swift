@@ -21,6 +21,23 @@ public enum AgentText {
         return head + "…"
     }
 
+    /// Höchstlängen der Textfelder eines `AgentEvent` in Zeichen (status-display#84). Längeres wird
+    /// beim Anwenden gekürzt, nicht abgelehnt: Ein Agent soll wegen einer langen Zeile nicht aus
+    /// der Anzeige fallen.
+    public static let nameLimit = 100
+    public static let detailLimit = 300
+    public static let pathLimit = 1024
+    public static let urlLimit = 2048
+    /// `source` und `session` bilden die ID; gekürzt würden verschiedene Sitzungen zusammenfallen,
+    /// deshalb lehnt `AgentEvent.validate()` zu lange Werte ab.
+    public static let idPartLimit = 200
+
+    /// Kürzt auf `limit` Zeichen mit „…“. Leer oder fehlend bleibt, wie es ist.
+    public static func clipped(_ text: String?, limit: Int) -> String? {
+        guard let text, text.count > limit else { return text }
+        return String(text.prefix(limit)) + "…"
+    }
+
     /// Home-Verzeichnis als „~“: `/Users/name/Development/beispiel` → `~/Development/beispiel`.
     /// Nur ganze Pfadteile: `/Users/name2` bleibt bei Home `/Users/name` unverändert.
     public static func abbreviatingHome(_ path: String, home: String) -> String {

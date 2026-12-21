@@ -22,6 +22,46 @@ final class AgentRegistryTests: XCTestCase {
         XCTAssertNoThrow(try AgentEvent(source: "x", session: "a", state: "ended").validate())
     }
 
+    func testTooLongSourceOrSessionIsRejected() {
+        let long = String(repeating: "x", count: AgentText.idPartLimit + 1)
+        XCTAssertThrowsError(try registry.apply(AgentEvent(source: long, session: "a", state: "running"))) {
+            XCTAssertEqual($0 as? AgentEventError, .tooLong("source"))
+        }
+        XCTAssertThrowsError(try registry.apply(AgentEvent(source: "x", session: long, state: "running"))) {
+            XCTAssertEqual($0 as? AgentEventError, .tooLong("session"))
+        }
+        XCTAssertTrue(registry.snapshot().isEmpty)
+    }
+
+    func testLongTextFieldsAreClippedNotRejected() throws {
+        let long = String(repeating: "ä", count: 5000)
+        try registry.apply(AgentEvent(source: "x", session: "a", state: "waiting", name: long, project: long,
+                                      detail: long, url: "https://example.com/" + long, path: "/" + long))
+        let a = registry.snapshot()[0]
+        XCTAssertEqual(a.name.count, AgentText.nameLimit + 1)
+        XCTAssertEqual(a.project?.count, AgentText.nameLimit + 1)
+        XCTAssertEqual(a.detail?.count, AgentText.detailLimit + 1)
+        XCTAssertEqual(a.path?.count, AgentText.pathLimit + 1)
+        XCTAssertNil(a.url)
+    }
+
+    func testRegistryKeepsAtMost200AndDropsOldestLastSeen() throws {
+        for i in 0..<AgentRegistry.maxItems {
+            try registry.apply(AgentEvent(source: "x", session: "s\(i)", state: "waiting", name: "n\(i)"))
+            time.advance(1)
+        }
+        XCTAssertEqual(registry.snapshot().count, AgentRegistry.maxItems)
+        // s0 meldet sich erneut: nicht mehr der älteste, s1 ist es jetzt.
+        try registry.apply(AgentEvent(source: "x", session: "s0", state: "waiting", name: "n0"))
+        time.advance(1)
+        try registry.apply(AgentEvent(source: "x", session: "neu", state: "waiting", name: "neu"))
+        let ids = Set(registry.snapshot().map(\.id))
+        XCTAssertEqual(ids.count, AgentRegistry.maxItems)
+        XCTAssertTrue(ids.contains("x:neu"))
+        XCTAssertTrue(ids.contains("x:s0"))
+        XCTAssertFalse(ids.contains("x:s1"))
+    }
+
     func testRunningEntryUsesProjectAsName() throws {
         try registry.apply(event("running"))
         let a = registry.snapshot()

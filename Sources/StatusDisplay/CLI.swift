@@ -144,7 +144,8 @@ extension CLI {
         let payload = FileHandle.standardInput.readDataToEndOfFile()
         guard let event = (try? HookEventMapper.event(source: source ?? "claude-code", payload: payload)) ?? nil else { return 0 }
         let support = AppSupport()
-        guard let token = support.readToken(), let endpoint = support.readEndpoint() else { return 0 }
+        guard let token = support.readToken(), let endpoint = support.readEndpoint(),
+              EndpointLiveness.hookMaySend(endpoint: endpoint) else { return 0 }
         _ = EventSender.send(event, endpoint: endpoint, token: token)
         return 0
     }

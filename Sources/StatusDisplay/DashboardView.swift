@@ -260,6 +260,7 @@ private struct DashboardSidebar: View {
             }
             let jiraGroups = jira.grouped()
             let jiraErrors = jira.errorLines
+            let jiraNotices = jira.noticeLines
             if jiraConfigured, !jiraGroups.isEmpty || !jiraErrors.isEmpty {
                 Section("Jira") {
                     ForEach(jiraGroups, id: \.project) { group in
@@ -271,6 +272,11 @@ private struct DashboardSidebar: View {
                     ForEach(jiraErrors, id: \.self) { error in
                         Label(error, systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.red)
+                            .font(.caption)
+                    }
+                    ForEach(jiraNotices, id: \.self) { notice in
+                        Label(notice, systemImage: "info.circle")
+                            .foregroundStyle(.secondary)
                             .font(.caption)
                     }
                 }

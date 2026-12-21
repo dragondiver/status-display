@@ -99,7 +99,17 @@ public struct AppSupport {
         try JSONEncoder().encode(endpoint).write(to: endpointURL, options: .atomic)
     }
 
-    /// Hooks sollen das Token nie an einen Port schicken, den die App nicht (mehr) belegt.
+    /// Löscht beim Start eine `endpoint.json`, deren PID tot ist (status-display#83), bevor der
+    /// Server startet. Eine Datei mit lebender fremder PID oder ohne PID bleibt (Regel aus #27).
+    public func removeEndpointIfStale(probe: (Int32) -> ProcessLiveness = EndpointLiveness.probe) {
+        guard EndpointLiveness.mayRemoveStale(endpoint: readEndpoint(), probe: probe) else { return }
+        removeEndpoint()
+    }
+
+    /// Hooks sollen das Token nie an einen Port schicken, den die App nicht (mehr) belegt. Dafür
+    /// räumen App-Ende, Serverfehler und Start (`removeEndpointIfStale`) die Datei auf; nach einem
+    /// Absturz bleibt sie trotzdem liegen, deshalb sendet der Hook nur bei lebender PID
+    /// (`EndpointLiveness.hookMaySend`, status-display#83).
     /// Bedingungslos – nur als Baustein für `removeEndpointIfOwn` bzw. für Tests gedacht, denn
     /// alleine entfernt sie auch eine `endpoint.json`, die einer anderen, noch laufenden Instanz
     /// gehört (status-display#27).
