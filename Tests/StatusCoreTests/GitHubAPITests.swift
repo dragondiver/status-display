@@ -299,4 +299,31 @@ final class GitHubAPITests: XCTestCase {
         XCTAssertEqual(GitHubAPI.parseDate("2026-09-26T10:00:00Z"), Date(timeIntervalSince1970: 1_790_416_800))
         XCTAssertNil(GitHubAPI.parseDate("gestern"))
     }
+
+    // MARK: weitere Treffer (status-display#84)
+
+    func testQueryAsksForPageInfoOnBothSearches() {
+        XCTAssertEqual(GitHubAPI.query.components(separatedBy: "issueCount pageInfo { hasNextPage }").count - 1, 2)
+    }
+
+    func testMoreHitsThanLoadedGivesNotice() throws {
+        let more = #"{"data":{"review":{"issueCount":130,"pageInfo":{"hasNextPage":true},"nodes":[]},"mine":{"issueCount":0,"pageInfo":{"hasNextPage":false},"nodes":[]}}}"#
+        XCTAssertEqual(try GitHubAPI.parse(Data(more.utf8), host: "github.com", at: now).warning,
+                       "mehr als 100 PRs in einer Suche, Liste unvollständig")
+        let mine = more.replacingOccurrences(of: #""hasNextPage":true"#, with: #""hasNextPage":false"#)
+            .replacingOccurrences(of: #""mine":{"issueCount":0,"pageInfo":{"hasNextPage":false}"#,
+                                  with: #""mine":{"issueCount":101,"pageInfo":{"hasNextPage":true}"#)
+        XCTAssertNotNil(try GitHubAPI.parse(Data(mine.utf8), host: "github.com", at: now).warning)
+    }
+
+    func testCompleteResultAndMissingPageInfoGiveNoNotice() throws {
+        let full = #"{"data":{"review":{"issueCount":0,"pageInfo":{"hasNextPage":false},"nodes":[]},"mine":{"nodes":[]}}}"#
+        XCTAssertNil(try GitHubAPI.parse(Data(full.utf8), host: "github.com", at: now).warning)
+    }
+
+    func testNoticeIsAppendedToGraphQLWarning() throws {
+        let json = #"{"errors":[{"message":"Teilfehler"}],"data":{"review":{"pageInfo":{"hasNextPage":true},"nodes":[]},"mine":{"nodes":[]}}}"#
+        XCTAssertEqual(try GitHubAPI.parse(Data(json.utf8), host: "github.com", at: now).warning,
+                       "Teilfehler; mehr als 100 PRs in einer Suche, Liste unvollständig")
+    }
 }

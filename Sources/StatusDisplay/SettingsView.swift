@@ -159,7 +159,7 @@ struct SettingsView: View {
                                                events: HookSnippets.codexEvents))
                 snippet(L10n.t("Codex – ~/.codex/config.toml (falls nötig)"), HookSnippets.codexFeatureFlag)
                 snippet(L10n.t("MCP (Copilot u. a.) – Eintrag in der MCP-Konfiguration"),
-                        HookSnippets.mcpJSON(port: model.settings.port, token: model.token))
+                        HookSnippets.mcpJSON(port: model.settings.port, token: model.token), concealed: true)
             }
         }
     }
@@ -347,7 +347,9 @@ struct SettingsView: View {
         }
     }
 
-    private func snippet(_ title: String, _ text: String) -> some View {
+    /// `concealed`: Das Snippet enthält das Token. `org.nspasteboard.ConcealedType` ist die
+    /// Konvention, an der sich Zwischenablage-Manager orientieren, um den Eintrag nicht zu merken.
+    private func snippet(_ title: String, _ text: String, concealed: Bool = false) -> some View {
         VStack(alignment: .leading) {
             HStack {
                 Text(title).bold()
@@ -355,6 +357,9 @@ struct SettingsView: View {
                 Button("Kopieren") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
+                    if concealed {
+                        NSPasteboard.general.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+                    }
                 }
             }
             ScrollView(.horizontal) {

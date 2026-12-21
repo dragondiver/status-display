@@ -46,6 +46,14 @@ public struct JiraAggregator: Equatable {
         snapshots.compactMap { domain, snapshot in snapshot.error.map { "\(domain): \($0)" } }.sorted()
     }
 
+    /// Hinweise (kein Fehler): Server mit mehr Treffern, als geladen wurden.
+    public var noticeLines: [String] {
+        snapshots.compactMap { domain, snapshot in
+            snapshot.hasMore
+                ? L10n.f("%@: mehr als %lld Tickets, Liste unvollständig", domain, snapshot.issues.count) : nil
+        }.sorted()
+    }
+
     /// Issues aller Server nach Projekt (alphabetisch) und Sprint (benannte zuerst, nil zuletzt) gruppiert.
     public func grouped() -> [(project: String, projectName: String,
                                 sprints: [(sprint: String?, issues: [JiraIssue])])] {

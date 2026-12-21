@@ -462,6 +462,8 @@ final class AppModel: ObservableObject {
     }
 
     private func startServer() {
+        // Eine Datei aus einem früheren Absturz (tote PID) weg, bevor der Server startet (#83).
+        support.removeEndpointIfStale()
         do {
             token = try support.loadOrCreateToken()
         } catch {

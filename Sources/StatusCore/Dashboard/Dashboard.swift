@@ -226,8 +226,6 @@ public struct Dashboard: Equatable {
         }
     }
 
-    /// Der einzelne Agent für die Detailansicht eines Agenten-Eintrags der Seitenleiste
-    /// (status-display#39). `nil`, wenn er inzwischen verschwunden ist (z. B. TTL abgelaufen).
     /// Die Issues eines Repos, gruppiert nach Board-Spalte oder – ohne Board – nach Label.
     public func issueListing(inRepo repoKey: String) -> IssueListing {
         let inRepo = issues.filter { $0.repoKey == repoKey }
@@ -237,6 +235,8 @@ public struct Dashboard: Equatable {
 
     public func issue(id: String) -> RepoIssue? { issues.first { $0.id == id } }
 
+    /// Der einzelne Agent für die Detailansicht eines Agenten-Eintrags der Seitenleiste
+    /// (status-display#39). `nil`, wenn er inzwischen verschwunden ist (z. B. TTL abgelaufen).
     public func agentItem(id: String) -> DashboardItem? { agents.first { $0.id == id } }
 
     public func count(_ section: DashboardSection) -> Int { items(in: section).count }

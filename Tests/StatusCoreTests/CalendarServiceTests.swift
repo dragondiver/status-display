@@ -61,4 +61,30 @@ final class CalendarServiceTests: XCTestCase {
         let e = ED(title: "x", startDate: t0.addingTimeInterval(60), endDate: t0.addingTimeInterval(3660), notes: notes)
         XCTAssertNotNil(CalendarService.selectNext(from: [e], now: t0)?.joinURL)
     }
+
+    // MARK: Schema-Allowlist (status-display#84)
+
+    func testJoinURLOnlyForHttpHttpsAndMsteams() {
+        for ok in ["http://a.de/x", "https://a.de/x", "msteams://teams.microsoft.com/l/meetup-join/x", "HTTPS://A.DE"] {
+            XCTAssertEqual(MeetingInfo(title: "t", startDate: t0, endDate: t0, joinURL: URL(string: ok)).joinURL,
+                           URL(string: ok), ok)
+        }
+        for bad in ["file:///Applications/Calculator.app", "x-custom://run", "tel:+4912345", "javascript:alert(1)"] {
+            XCTAssertNil(MeetingInfo(title: "t", startDate: t0, endDate: t0, joinURL: URL(string: bad)).joinURL, bad)
+        }
+    }
+
+    func testSelectNextDropsJoinURLWithForeignScheme() {
+        let e = ED(title: "x", startDate: t0.addingTimeInterval(60), endDate: t0.addingTimeInterval(3660),
+                   url: URL(string: "file:///etc/passwd")!)
+        let m = CalendarService.selectNext(from: [e], now: t0)
+        XCTAssertEqual(m?.title, "x")
+        XCTAssertNil(m?.joinURL)
+    }
+
+    func testJoinURLAssignedLaterIsFilteredToo() {
+        var m = MeetingInfo(title: "t", startDate: t0, endDate: t0)
+        m.joinURL = URL(string: "file:///x")
+        XCTAssertNil(m.joinURL)
+    }
 }

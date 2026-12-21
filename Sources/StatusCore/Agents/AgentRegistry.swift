@@ -6,6 +6,9 @@ public final class AgentRegistry {
     public static let doneTTL: TimeInterval = 600
     public static let staleAfter: TimeInterval = 1800
     public static let removeAfter: TimeInterval = 14_400
+    /// Höchstzahl gemerkter Sitzungen (status-display#84); beim 201. fällt die mit dem ältesten
+    /// `lastSeen` heraus.
+    public static let maxItems = 200
 
     private let time: TimeSource
     private var items: [String: AgentActivity] = [:]
@@ -20,20 +23,30 @@ public final class AgentRegistry {
             return
         }
         let now = time.now
+        let isNew = items[id] == nil
         var item = items[id] ?? AgentActivity(id: id, source: event.source, name: event.source,
                                               state: state, since: now, lastSeen: now)
         if item.state != state { item.since = now }
         item.state = state
         item.lastSeen = now
-        item.project = event.project ?? item.project
-        item.name = event.name ?? event.project ?? item.project ?? item.name
-        item.detail = event.detail
-        if let u = event.url { item.url = Self.webURL(u) }
+        // Textfelder kürzen statt ablehnen (status-display#84); gilt für Hook und MCP gleichermaßen.
+        let project = AgentText.clipped(event.project, limit: AgentText.nameLimit)
+        let name = AgentText.clipped(event.name, limit: AgentText.nameLimit)
+        item.project = project ?? item.project
+        item.name = name ?? project ?? item.project ?? item.name
+        item.detail = AgentText.clipped(event.detail, limit: AgentText.detailLimit)
+        if let u = event.url { item.url = u.count > AgentText.urlLimit ? nil : Self.webURL(u) }
         // Pfad und Prompt bringen nicht alle Ereignisse mit (`PostToolUse`, `Stop`, …): Fehlt
         // einer, bleibt der alte. Ein neuer Pfad (z. B. Wechsel in einen Worktree) ersetzt ihn.
-        if let path = event.path, !path.isEmpty { item.path = path }
+        if let path = AgentText.clipped(event.path, limit: AgentText.pathLimit), !path.isEmpty { item.path = path }
         item.prompt = AgentText.promptExcerpt(event.prompt) ?? item.prompt
         items[id] = item
+        if isNew, items.count > Self.maxItems {
+            // Den ältesten (lastSeen) verdrängen; die gerade eingetroffene Sitzung nie.
+            if let oldest = items.values.filter({ $0.id != id }).min(by: { $0.lastSeen < $1.lastSeen }) {
+                items[oldest.id] = nil
+            }
+        }
     }
 
     /// Nur http(s): Das Menü öffnet die URL, `file:` oder eigene Schemata sollen keine Apps starten.
