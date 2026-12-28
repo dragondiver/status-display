@@ -21,9 +21,10 @@ public enum AgentText {
         return head + "…"
     }
 
-    /// Höchstlängen der Textfelder eines `AgentEvent` in Zeichen (status-display#84). Längeres wird
-    /// beim Anwenden gekürzt, nicht abgelehnt: Ein Agent soll wegen einer langen Zeile nicht aus
-    /// der Anzeige fallen.
+    /// Höchstlängen der Textfelder eines `AgentEvent` in Zeichen (status-display#84). Längere
+    /// Texte werden beim Anwenden gekürzt, nicht abgelehnt: Ein Agent soll wegen einer langen Zeile
+    /// nicht aus der Anzeige fallen. Eine zu lange `url` oder `path` wird nicht übernommen, der alte
+    /// Wert bleibt (status-display#86).
     public static let nameLimit = 100
     public static let detailLimit = 300
     public static let pathLimit = 1024

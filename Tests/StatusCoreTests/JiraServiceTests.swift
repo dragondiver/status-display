@@ -132,6 +132,18 @@ final class JiraServiceTests: XCTestCase {
         XCTAssertEqual(snap.issues, [])
     }
 
+    func testFetchSetztHasMoreImSnapshot() async throws {
+        StubProtocol.handler = { _ in (200, Data(#"{"issues":[],"isLast":false,"nextPageToken":"abc"}"#.utf8)) }
+        let mehr = try await JiraService(session: session())
+            .fetch(domain: "x.atlassian.net", email: "a@b.de", token: "t")
+        XCTAssertNil(mehr.error)
+        XCTAssertTrue(mehr.hasMore)
+        StubProtocol.handler = { _ in (200, Data(#"{"issues":[],"isLast":true}"#.utf8)) }
+        let alle = try await JiraService(session: session())
+            .fetch(domain: "x.atlassian.net", email: "a@b.de", token: "t")
+        XCTAssertFalse(alle.hasMore)
+    }
+
     // MARK: weitere Treffer (status-display#84)
 
     func testHasMoreResultsFromIsLastAndToken() {

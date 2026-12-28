@@ -48,7 +48,10 @@ public final class CalendarService: MeetingProvider {
             .sorted { $0.startDate < $1.startDate }
             .first
             .map { e in
-                let joinURL = e.url ?? extractTeamsURL(from: e.notes)
+                // Erst nach Schema filtern, dann zurückfallen: Ein `zoommtg:` oder `tel:` in `url`
+                // soll den Teams-Link aus den Notizen nicht verdrängen (status-display#86).
+                let openable = e.url.flatMap { MeetingInfo.isOpenableJoinURL($0) ? $0 : nil }
+                let joinURL = openable ?? extractTeamsURL(from: e.notes)
                 return MeetingInfo(title: e.title, startDate: e.startDate,
                                    endDate: e.endDate, joinURL: joinURL)
             }

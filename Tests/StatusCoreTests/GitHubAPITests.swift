@@ -326,4 +326,19 @@ final class GitHubAPITests: XCTestCase {
         XCTAssertEqual(try GitHubAPI.parse(Data(json.utf8), host: "github.com", at: now).warning,
                        "Teilfehler; mehr als 100 PRs in einer Suche, Liste unvollständig")
     }
+
+    // MARK: searchLimit (status-display#86)
+
+    func testSearchLimitIsTheNumberInTheQuery() {
+        XCTAssertEqual(GitHubAPI.query.components(separatedBy: "type: ISSUE, first: \(GitHubAPI.searchLimit))").count - 1, 2)
+    }
+
+    /// Ohne `pageInfo` zählt `issueCount` gegen die Zahl der geladenen Knoten.
+    func testTruncationFallsBackToIssueCountWithoutPageInfo() throws {
+        let more = #"{"data":{"review":{"issueCount":2,"nodes":[{}]},"mine":{"issueCount":0,"nodes":[]}}}"#
+        XCTAssertEqual(try GitHubAPI.parse(Data(more.utf8), host: "github.com", at: now).warning,
+                       "mehr als 100 PRs in einer Suche, Liste unvollständig")
+        let all = #"{"data":{"review":{"issueCount":1,"nodes":[{}]},"mine":{"issueCount":0,"nodes":[]}}}"#
+        XCTAssertNil(try GitHubAPI.parse(Data(all.utf8), host: "github.com", at: now).warning)
+    }
 }

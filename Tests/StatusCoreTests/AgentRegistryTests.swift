@@ -33,6 +33,10 @@ final class AgentRegistryTests: XCTestCase {
         XCTAssertTrue(registry.snapshot().isEmpty)
     }
 
+    func testTooLongMessageNamesFieldAndLimit() {
+        XCTAssertEqual(AgentEventError.tooLong("session").message, "field too long: session (max 200 characters)")
+    }
+
     func testLongTextFieldsAreClippedNotRejected() throws {
         let long = String(repeating: "ä", count: 5000)
         try registry.apply(AgentEvent(source: "x", session: "a", state: "waiting", name: long, project: long,
@@ -41,8 +45,36 @@ final class AgentRegistryTests: XCTestCase {
         XCTAssertEqual(a.name.count, AgentText.nameLimit + 1)
         XCTAssertEqual(a.project?.count, AgentText.nameLimit + 1)
         XCTAssertEqual(a.detail?.count, AgentText.detailLimit + 1)
-        XCTAssertEqual(a.path?.count, AgentText.pathLimit + 1)
+        XCTAssertNil(a.path)
         XCTAssertNil(a.url)
+    }
+
+    func testTooLongURLOrPathKeepsPreviousValueAndLogsWithoutContent() throws {
+        var messages: [String] = []
+        let registry = AgentRegistry(time: time, log: { messages.append($0) })
+        try registry.apply(AgentEvent(source: "x", session: "a", state: "running",
+                                      url: "https://example.com/alt", path: "/alt"))
+        let secret = String(repeating: "geheim", count: 500)
+        try registry.apply(AgentEvent(source: "x", session: "a", state: "waiting",
+                                      url: "https://example.com/" + secret, path: "/" + secret))
+        let a = registry.snapshot()[0]
+        XCTAssertEqual(a.state, .waiting)
+        XCTAssertEqual(a.url, URL(string: "https://example.com/alt"))
+        XCTAssertEqual(a.path, "/alt")
+        XCTAssertEqual(messages.count, 2, "eine Zeile je Feld")
+        XCTAssertFalse(messages.contains { $0.contains("geheim") })
+    }
+
+    func testURLAndPathAtTheLimitAreTaken() throws {
+        var messages: [String] = []
+        let registry = AgentRegistry(time: time, log: { messages.append($0) })
+        let base = "https://example.com/"
+        let url = base + String(repeating: "a", count: AgentText.urlLimit - base.count)
+        let path = "/" + String(repeating: "a", count: AgentText.pathLimit - 1)
+        try registry.apply(AgentEvent(source: "x", session: "a", state: "running", url: url, path: path))
+        XCTAssertEqual(registry.snapshot()[0].url?.absoluteString, url)
+        XCTAssertEqual(registry.snapshot()[0].path, path)
+        XCTAssertTrue(messages.isEmpty)
     }
 
     func testRegistryKeepsAtMost200AndDropsOldestLastSeen() throws {

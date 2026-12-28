@@ -18,8 +18,8 @@ public enum GitHubAPI {
     public static let query = """
     query {
       viewer { login }
-      review: search(query: "is:open is:pr archived:false review-requested:@me", type: ISSUE, first: 100) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
-      mine: search(query: "is:open is:pr archived:false author:@me", type: ISSUE, first: 100) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
+      review: search(query: "is:open is:pr archived:false review-requested:@me", type: ISSUE, first: \(searchLimit)) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
+      mine: search(query: "is:open is:pr archived:false author:@me", type: ISSUE, first: \(searchLimit)) { issueCount pageInfo { hasNextPage } nodes { ...pr } }
     }
     fragment pr on PullRequest {
       number title url repository { nameWithOwner } isDraft reviewDecision
