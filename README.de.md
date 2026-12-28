@@ -106,7 +106,9 @@ Die `url` eines Agenten öffnet die App nur mit dem Schema `http` oder `https`. 
 ## Kalender
 
 Der Link zum nächsten Termin kommt aus der URL des Kalendereintrags. Die App nimmt ihn nur mit dem
-Schema `http`, `https` oder `msteams`. Sonst nimmt sie den Teams-Link aus den Notizen des Eintrags.
+Schema `http`, `https` oder `msteams`. Hat der Eintrag keine URL oder eine URL mit anderem Schema, sucht
+die App einen Teams-Link in den Notizen des Eintrags. Aus den Notizen nimmt sie nur Links, die mit
+`https://teams.microsoft.com/l/meetup-join/` beginnen.
 
 ## Unterbefehle
 
@@ -128,9 +130,10 @@ die Einstellungen im Reiter „Agenten“.
 Die App schreibt ihre Prozess-ID (PID) und die Startzeit ihres Prozesses nach
 `~/Library/Application Support/status-display/endpoint.json`. Der Hook sendet das Token nur, wenn die
 PID zu einem laufenden Prozess deines Benutzers mit dieser Startzeit gehört. Sonst sendet der Hook
-nichts und schreibt eine Zeile ins macOS-Log (Subsystem `com.fhuber.status-display`). Eine ältere
-Version der App schreibt keine Startzeit. Dann reicht ein laufender Prozess mit dieser PID, bis du die
-App neu startest.
+nichts und schreibt eine Zeile ins macOS-Log (Subsystem `com.fhuber.status-display`). Fehlt
+`endpoint.json` (zum Beispiel nachdem du die App beendet hast) oder steht keine PID darin, sendet der
+Hook nichts und schreibt keine Zeile. Eine ältere Version der App schreibt keine Startzeit. Für ihre
+Datei reicht ein laufender Prozess mit dieser PID, bis du die neue Version startest.
 
 ## Lizenz
 

@@ -103,7 +103,9 @@ sessions. When a new session exceeds this number, the app removes the session wi
 ## Calendar
 
 The link of the next meeting comes from the URL of the calendar event. The app uses it only if the
-scheme is `http`, `https` or `msteams`. If not, the app uses the Teams link from the notes of the event.
+scheme is `http`, `https` or `msteams`. If the event has no URL or a URL with a different scheme, the
+app looks for a Teams link in the notes of the event. From the notes it takes only links that start with
+`https://teams.microsoft.com/l/meetup-join/`.
 
 ## Subcommands
 
@@ -124,8 +126,10 @@ the app does not break the entries in `~/.claude`/`~/.codex`. Settings → "Agen
 The app writes its process ID (PID) and the start time of its process to
 `~/Library/Application Support/status-display/endpoint.json`. The hook sends the token only if the
 PID belongs to a running process of your user with this start time. If not, the hook sends nothing and
-writes a line to the macOS log (subsystem `com.fhuber.status-display`). An older version of the app
-writes no start time. In this case a running process with this PID is sufficient until you restart the app.
+writes a line to the macOS log (subsystem `com.fhuber.status-display`). If `endpoint.json` is missing
+(for example after you quit the app) or has no PID, the hook sends nothing and writes no line. An older
+version of the app writes no start time. For its file, a running process with this PID is sufficient
+until you start the new version.
 
 ## Licence
 

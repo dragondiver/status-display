@@ -4,8 +4,9 @@ import Security
 public struct Endpoint: Codable, Equatable {
     public var port: UInt16
     /// PID der Instanz, die diese Datei geschrieben hat (status-display#27). Optional, damit eine
-    /// von einer älteren Version geschriebene `endpoint.json` ohne `pid` noch decodierbar ist – der
-    /// Hook-Befehl liest ohnehin nur `port`. `nil` heißt „unbekannt/fremd“, nie „ist meine“.
+    /// von einer älteren Version geschriebene `endpoint.json` ohne `pid` noch decodierbar ist. Der
+    /// Hook-Befehl liest `port`, `pid` und `startedAt`; ohne `pid` sendet er nicht.
+    /// `nil` heißt „unbekannt/fremd“, nie „ist meine“.
     public var pid: Int32?
     /// Startzeit dieses Prozesses (`EndpointLiveness.startTime`), damit der Hook eine neu vergebene
     /// PID erkennt (status-display#86). `nil` bei Dateien älterer Versionen.
