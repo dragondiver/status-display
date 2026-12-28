@@ -90,6 +90,24 @@ Port (Einstellungen → Agenten) ist frei wählbar zwischen 1024 und 65535; ein 
 wird beim Eintragen normalisiert (Schema `http(s)://` und abschließender `/` entfernt,
 kleingeschrieben).
 
+### Grenzen eines Ereignisses
+
+| Feld | Grenze in Zeichen | Ist der Wert länger |
+|---|---|---|
+| `source`, `session` | 200 | Die App lehnt das Ereignis ab. `/v1/events` antwortet mit 400 `field too long`. MCP meldet einen Fehler. |
+| `name`, `project` | 100 | Die App kürzt den Text und hängt `…` an. |
+| `detail`, `prompt` | 300 | Die App kürzt den Text und hängt `…` an. |
+| `url` | 2048 | Der alte Wert bleibt. Die App schreibt eine Zeile ins Log. |
+| `path` | 1024 | Der alte Wert bleibt. Die App schreibt eine Zeile ins Log. |
+
+Die `url` eines Agenten öffnet die App nur mit dem Schema `http` oder `https`. Sie merkt sich höchstens
+200 Sitzungen. Kommt eine weitere dazu, entfernt sie die Sitzung mit der ältesten letzten Meldung.
+
+## Kalender
+
+Der Link zum nächsten Termin kommt aus der URL des Kalendereintrags. Die App nimmt ihn nur mit dem
+Schema `http`, `https` oder `msteams`. Sonst nimmt sie den Teams-Link aus den Notizen des Eintrags.
+
 ## Unterbefehle
 
     StatusDisplay hook claude-code|codex   # von Hooks aufgerufen, liest stdin
@@ -106,6 +124,13 @@ Die Hooks rufen die Binary nicht direkt auf, sondern den festen Einstieg
 Shell-Skript bei jedem Start neu (`exec '<Pfad der Binary>' hook "$@"`), damit ein Umzug
 der App die Einträge in `~/.claude`/`~/.codex` nicht bricht. Den Block zum Kopieren zeigen
 die Einstellungen im Reiter „Agenten“.
+
+Die App schreibt ihre Prozess-ID (PID) und die Startzeit ihres Prozesses nach
+`~/Library/Application Support/status-display/endpoint.json`. Der Hook sendet das Token nur, wenn die
+PID zu einem laufenden Prozess deines Benutzers mit dieser Startzeit gehört. Sonst sendet der Hook
+nichts und schreibt eine Zeile ins macOS-Log (Subsystem `com.fhuber.status-display`). Eine ältere
+Version der App schreibt keine Startzeit. Dann reicht ein laufender Prozess mit dieser PID, bis du die
+App neu startest.
 
 ## Lizenz
 

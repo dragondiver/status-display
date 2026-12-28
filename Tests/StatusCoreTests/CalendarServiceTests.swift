@@ -82,6 +82,15 @@ final class CalendarServiceTests: XCTestCase {
         XCTAssertNil(m?.joinURL)
     }
 
+    func testSelectNextFallsBackToTeamsLinkWhenURLHasForeignScheme() {
+        let teams = "https://teams.microsoft.com/l/meetup-join/abc123"
+        for foreign in ["zoommtg://zoom.us/join?x=1", "tel:+4912345", "file:///etc/passwd"] {
+            let e = ED(title: "x", startDate: t0.addingTimeInterval(60), endDate: t0.addingTimeInterval(3660),
+                       url: URL(string: foreign)!, notes: "Join: " + teams)
+            XCTAssertEqual(CalendarService.selectNext(from: [e], now: t0)?.joinURL?.absoluteString, teams, foreign)
+        }
+    }
+
     func testJoinURLAssignedLaterIsFilteredToo() {
         var m = MeetingInfo(title: "t", startDate: t0, endDate: t0)
         m.joinURL = URL(string: "file:///x")

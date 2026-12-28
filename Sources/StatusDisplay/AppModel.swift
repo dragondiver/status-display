@@ -491,7 +491,7 @@ final class AppModel: ObservableObject {
                 if case .failed = state { self.support.removeEndpointIfOwn(ownPid: self.ownPid) }
                 if state == .ready {
                     do {
-                        try self.support.writeEndpoint(Endpoint(port: port, pid: self.ownPid))
+                        try self.support.writeEndpoint(.forProcess(port: port, pid: self.ownPid))
                     } catch {
                         self.support.removeEndpointIfOwn(ownPid: self.ownPid)
                         self.serverState = .failed(L10n.f("endpoint.json konnte nicht geschrieben werden: %@", error.localizedDescription))

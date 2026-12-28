@@ -87,6 +87,24 @@ The port (Settings → "Agents") is free to choose between 1024 and 65535. A Git
 is normalised when you enter it (the scheme `http(s)://` and a trailing `/` are removed,
 lower case).
 
+### Limits of an event
+
+| Field | Limit in characters | If the value is longer |
+|---|---|---|
+| `source`, `session` | 200 | The app rejects the event. `/v1/events` answers 400 `field too long`. MCP returns an error. |
+| `name`, `project` | 100 | The app cuts the text and adds `…`. |
+| `detail`, `prompt` | 300 | The app cuts the text and adds `…`. |
+| `url` | 2048 | The previous value stays. The app writes a log line. |
+| `path` | 1024 | The previous value stays. The app writes a log line. |
+
+The app opens the `url` of an agent only if the scheme is `http` or `https`. It keeps at most 200
+sessions. When a new session exceeds this number, the app removes the session with the oldest last event.
+
+## Calendar
+
+The link of the next meeting comes from the URL of the calendar event. The app uses it only if the
+scheme is `http`, `https` or `msteams`. If not, the app uses the Teams link from the notes of the event.
+
 ## Subcommands
 
     StatusDisplay hook claude-code|codex   # called by hooks, reads stdin
@@ -102,6 +120,12 @@ The hooks do not call the binary directly. They call the fixed entry point
 `~/Library/Application Support/status-display/hook`. The app rewrites this small
 shell script at every start (`exec '<path of the binary>' hook "$@"`), so that moving
 the app does not break the entries in `~/.claude`/`~/.codex`. Settings → "Agents" shows the block to copy.
+
+The app writes its process ID (PID) and the start time of its process to
+`~/Library/Application Support/status-display/endpoint.json`. The hook sends the token only if the
+PID belongs to a running process of your user with this start time. If not, the hook sends nothing and
+writes a line to the macOS log (subsystem `com.fhuber.status-display`). An older version of the app
+writes no start time. In this case a running process with this PID is sufficient until you restart the app.
 
 ## Licence
 

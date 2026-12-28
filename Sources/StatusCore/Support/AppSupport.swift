@@ -7,9 +7,18 @@ public struct Endpoint: Codable, Equatable {
     /// von einer älteren Version geschriebene `endpoint.json` ohne `pid` noch decodierbar ist – der
     /// Hook-Befehl liest ohnehin nur `port`. `nil` heißt „unbekannt/fremd“, nie „ist meine“.
     public var pid: Int32?
-    public init(port: UInt16, pid: Int32? = nil) {
+    /// Startzeit dieses Prozesses (`EndpointLiveness.startTime`), damit der Hook eine neu vergebene
+    /// PID erkennt (status-display#86). `nil` bei Dateien älterer Versionen.
+    public var startedAt: Int64?
+    public init(port: UInt16, pid: Int32? = nil, startedAt: Int64? = nil) {
         self.port = port
         self.pid = pid
+        self.startedAt = startedAt
+    }
+
+    /// Der Eintrag, den die laufende App schreibt: PID samt Startzeit des Prozesses.
+    public static func forProcess(port: UInt16, pid: Int32) -> Endpoint {
+        Endpoint(port: port, pid: pid, startedAt: EndpointLiveness.startTime(pid))
     }
 }
 
@@ -106,10 +115,6 @@ public struct AppSupport {
         removeEndpoint()
     }
 
-    /// Hooks sollen das Token nie an einen Port schicken, den die App nicht (mehr) belegt. Dafür
-    /// räumen App-Ende, Serverfehler und Start (`removeEndpointIfStale`) die Datei auf; nach einem
-    /// Absturz bleibt sie trotzdem liegen, deshalb sendet der Hook nur bei lebender PID
-    /// (`EndpointLiveness.hookMaySend`, status-display#83).
     /// Bedingungslos – nur als Baustein für `removeEndpointIfOwn` bzw. für Tests gedacht, denn
     /// alleine entfernt sie auch eine `endpoint.json`, die einer anderen, noch laufenden Instanz
     /// gehört (status-display#27).

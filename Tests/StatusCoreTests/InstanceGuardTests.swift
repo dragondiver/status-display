@@ -84,4 +84,48 @@ final class EndpointLivenessTests: XCTestCase {
         s.removeEndpointIfStale(probe: { _ in .dead })
         XCTAssertNil(s.readEndpoint())
     }
+
+    // MARK: Startzeit (status-display#86)
+
+    func testHookComparesStartTime() {
+        let endpoint = Endpoint(port: 1, pid: 5, startedAt: 1000)
+        var messages: [String] = []
+        func maySend(_ actual: Int64?) -> Bool {
+            EndpointLiveness.hookMaySend(endpoint: endpoint, probe: { _ in .alive },
+                                         startTime: { _ in actual }, log: { messages.append($0) })
+        }
+        XCTAssertTrue(maySend(1000))
+        XCTAssertTrue(messages.isEmpty)
+        XCTAssertFalse(maySend(1001), "neu vergebene PID")
+        XCTAssertFalse(maySend(nil), "Startzeit nicht lesbar")
+        XCTAssertEqual(messages.count, 2)
+    }
+
+    /// `endpoint.json` der installierten älteren Version: PID, aber keine Startzeit.
+    func testHookStillSendsForEndpointWithoutStartTime() throws {
+        let old = try JSONDecoder().decode(Endpoint.self, from: Data(#"{"port":47615,"pid":5}"#.utf8))
+        XCTAssertNil(old.startedAt)
+        XCTAssertTrue(EndpointLiveness.hookMaySend(endpoint: old, probe: { _ in .alive }, startTime: { _ in 1 }))
+    }
+
+    func testRealStartTimeOfAnotherProcess() throws {
+        let child = Process()
+        child.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        child.arguments = ["30"]
+        try child.run()
+        defer { child.terminate(); child.waitUntilExit() }
+        let pid = child.processIdentifier
+        let written = Endpoint.forProcess(port: 1, pid: pid)
+        let started = try XCTUnwrap(written.startedAt)
+        XCTAssertEqual(Double(started) / 1_000_000, Date().timeIntervalSince1970, accuracy: 60)
+        XCTAssertTrue(EndpointLiveness.hookMaySend(endpoint: written))
+        // Dieselbe lebende PID, aber die Datei stammt von einem früheren Prozess.
+        XCTAssertFalse(EndpointLiveness.hookMaySend(
+            endpoint: Endpoint(port: 1, pid: pid, startedAt: started - 1), log: { _ in }))
+    }
+
+    func testStartTimeOfInvalidPid() {
+        XCTAssertNil(EndpointLiveness.startTime(0))
+        XCTAssertNil(EndpointLiveness.startTime(-5))
+    }
 }
