@@ -36,7 +36,7 @@ getrennt, kein Monorepo, keine zweite Übersicht daneben.
 `In Progress` → `Review` → `Done`
 
 - **Inbox** — alles Neue. Legst du ein Issue an, gehört es in `Inbox`,
-  nicht in `Ideas` oder `Backlog`. Florian sortiert.
+  nicht in `Ideas` oder `Backlog`. Der Orchestrator sortiert.
 - **Watching** — wartet auf Erkenntnis, nicht auf Arbeit. Den Auslöser,
   wann die Karte wieder herauskommt, ins Issue schreiben.
 - **Ready** — klar genug zum Anfangen. Eine offene Entscheidung heißt
