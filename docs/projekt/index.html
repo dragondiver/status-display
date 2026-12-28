@@ -52,8 +52,8 @@
 <p lang="en">As of: 28 December 2026</p>
 </div>
 </div>
-<p class="lead" lang="de">Das Status-Display ist ein Bildschirmstreifen unter dem Monitor. Eine Menüleisten-App für macOS zeigt darauf den eigenen Status, die laufenden Agenten und die offenen PRs. Das Display ist ein AJAZZ AKP02 mit 9,2″ Diagonale. Die App nutzt Swift und braucht macOS 14 oder neuer. Ihre Oberfläche gibt es auf Deutsch und auf Englisch.</p>
-<p class="lead" lang="en">The Status-Display is a screen strip below the monitor. A macOS menu bar app shows your own status, the running agents and the open PRs on it. The display is an AJAZZ AKP02 with a 9.2″ diagonal. The app uses Swift and needs macOS 14 or later. Its interface is available in German and in English.</p>
+<p class="lead" lang="de">Das Status-Display ist ein Bildschirmstreifen unter dem Monitor. Eine Menüleisten-App für macOS zeigt darauf den eigenen Status, die laufenden Agenten und die offenen PRs. Das Display ist ein AJAZZ AKP02 mit 9,2″ Diagonale. Die App nutzt Swift und braucht macOS 14 oder neuer.</p>
+<p class="lead" lang="en">The Status-Display is a screen strip below the monitor. A macOS menu bar app shows your own status, the running agents and the open PRs on it. The display is an AJAZZ AKP02 with a 9.2″ diagonal. The app uses Swift and needs macOS 14 or later.</p>
 <figure class="foto">
 <img src="bilder/akp02-schreibtisch-1600.webp" srcset="bilder/akp02-schreibtisch-800.webp 800w, bilder/akp02-schreibtisch-1600.webp 1600w" sizes="(min-width: 66rem) 62rem, 100vw" width="1600" height="880" alt="AKP02 in schwarzem Ständer vor einer Tastatur, links rote Statuszone „Deep Focus“ mit Uhr, Mitte Agenten, rechts PR-Tabelle." data-alt-de="AKP02 in schwarzem Ständer vor einer Tastatur, links rote Statuszone „Deep Focus“ mit Uhr, Mitte Agenten, rechts PR-Tabelle." data-alt-en="AKP02 in a black stand in front of a keyboard. On the left is the red status zone “Deep Focus” with a clock, in the middle are the agents, on the right is the PR table.">
 <figcaption><span lang="de">Das Display auf dem Schreibtisch.</span><span lang="en">The display on the desk.</span></figcaption>
@@ -72,9 +72,9 @@
 <div class="zs">
 <h3><span lang="de">Status</span><span lang="en">Status</span></h3>
 <p lang="de">Der Status steht links. Die Zone zeigt seinen Namen, die Uhr und „seit“ mit der Dauer. Jeder Status hat eine eigene Farbe.</p>
-<p lang="de">Steht heute noch ein Termin im Kalender von macOS, zeigt die Zone auch diesen Termin. Dafür braucht die App Zugriff auf den Kalender. Ein Klick auf den Termin im Menü öffnet seinen Link, wenn er mit <code>http</code>, <code>https</code> oder <code>msteams</code> beginnt. Sonst sucht die App in den Notizen nach einem Teams-Link.</p>
+<p lang="de">Hat der Kalender von macOS heute noch einen Termin, zeigt die Zone auch diesen Termin. Dafür braucht die App Zugriff auf den Kalender. Hat der Termin einen Web-Link oder einen Teams-Link, öffnet ein Klick im Menü diesen Link.</p>
 <p lang="en">The status is on the left. The zone shows its name, the clock and “for” with the duration. Each status has its own color.</p>
-<p lang="en">If the macOS calendar has one more event today, the zone also shows this event. For this, the app needs access to the calendar. A click on the event in the menu opens its link if the link starts with <code>http</code>, <code>https</code> or <code>msteams</code>. If not, the app looks for a Teams link in the notes.</p>
+<p lang="en">If the macOS calendar still has an event today, the zone also shows this event. For this, the app needs access to the calendar. If the event has a web link or a Teams link, a click in the menu opens this link.</p>
 <p lang="de">Du setzt den Status von Hand und wählst eine Dauer: ohne Ende, 30 Minuten, 1 Stunde, 2 Stunden oder bis Tagesende. Läuft die Dauer ab, gilt „Verfügbar“.</p>
 <p lang="en">You set the status by hand and choose a duration: no end, 30 minutes, 1 hour, 2 hours or until the end of the day. When the duration ends, “Available” applies.</p>
 </div>
@@ -151,16 +151,16 @@
 <p lang="de">Die Hook-Einträge in <code>~/.claude/settings.json</code> und <code>~/.codex/hooks.json</code> starten ein kleines Skript unter <code>~/Library/Application Support/status-display/hook</code>. Das Skript ist der feste Einstieg. Es startet <code>StatusDisplay hook claude-code</code> oder <code>StatusDisplay hook codex</code>.</p>
 <p lang="en">The hook entries in <code>~/.claude/settings.json</code> and <code>~/.codex/hooks.json</code> start a small script at <code>~/Library/Application Support/status-display/hook</code>. The script is the fixed entry point. It starts <code>StatusDisplay hook claude-code</code> or <code>StatusDisplay hook codex</code>.</p>
 <p lang="de">Die App schreibt dieses Skript bei jedem Start neu. Zieht die App um, bleiben die Einträge in <code>~/.claude</code> und <code>~/.codex</code> gültig. Jeder Hook-Eintrag hat ein Zeitlimit von 2 Sekunden. Der Befehl <code>StatusDisplay hook</code> kürzt den Prompt auf 300 Zeichen. Nur das Dashboard zeigt Prompt und Pfad.</p>
-<p lang="de">Der Befehl sendet das Token nur, wenn die App noch läuft. Dazu prüft er die Prozess-ID und die Startzeit, die die App in die Datei <code>endpoint.json</code> schreibt. Nach einem Absturz bekommt so kein anderes Programm am selben Port das Token.</p>
+<p lang="de">Nach einem Absturz der App sendet der Befehl <code>StatusDisplay hook</code> das Token nicht mehr.</p>
 <p lang="en">The app writes this script again at each start. If the app moves, the entries in <code>~/.claude</code> and <code>~/.codex</code> stay valid. Each hook entry has a time limit of 2 seconds. The command <code>StatusDisplay hook</code> cuts the prompt to 300 characters. Only the dashboard shows the prompt and the path.</p>
-<p lang="en">The command sends the token only if the app is still running. For this, it checks the process ID and the start time that the app writes to the file <code>endpoint.json</code>. Thus, after a crash, no other program on the same port gets the token.</p>
+<p lang="en">After a crash of the app, the command <code>StatusDisplay hook</code> does not send the token any more.</p>
 <h3>MCP</h3>
 <p lang="de">Der MCP-Endpunkt ist <code>http://127.0.0.1:47615/mcp</code> (Streamable HTTP, nur JSON-Antworten). Jede Anfrage braucht den Header <code>Authorization: Bearer</code> mit dem Bearer-Token aus der Datei <code>~/Library/Application Support/status-display/token</code>.</p>
 <p lang="en">The MCP endpoint is <code>http://127.0.0.1:47615/mcp</code> (Streamable HTTP, JSON responses only). Each request needs the header <code>Authorization: Bearer</code> with the bearer token from the file <code>~/Library/Application Support/status-display/token</code>.</p>
 <p lang="de"><code>report_status</code> verlangt <code>state</code> und <code>name</code>. Optional sind <code>project</code>, <code>detail</code>, <code>url</code> und <code>path</code>. Den Port stellst du in den Einstellungen ein. Erlaubt sind 1024 bis 65535.</p>
-<p lang="de">Die App begrenzt jede Meldung. <code>name</code> und <code>project</code> kürzt sie auf 100 Zeichen, <code>detail</code> auf 300. Ist <code>url</code> länger als 2048 Zeichen oder <code>path</code> länger als 1024, behält die App den alten Wert. Eine <code>url</code> öffnet sie nur mit <code>http</code> oder <code>https</code>. Höchstens 200 Sitzungen merkt sie sich. Bei einer weiteren entfernt sie die mit der ältesten letzten Meldung.</p>
+<p lang="de">Die App kürzt lange Texte, merkt sich höchstens 200 Sitzungen und öffnet eine <code>url</code> nur mit <code>http</code> oder <code>https</code>.</p>
 <p lang="en"><code>report_status</code> requires <code>state</code> and <code>name</code>. The fields <code>project</code>, <code>detail</code>, <code>url</code> and <code>path</code> are optional. Set the port in the settings. The allowed range is 1024 to 65535.</p>
-<p lang="en">The app limits each report. It cuts <code>name</code> and <code>project</code> to 100 characters and <code>detail</code> to 300. If <code>url</code> is longer than 2048 characters or <code>path</code> is longer than 1024, the app keeps the old value. It opens a <code>url</code> only with <code>http</code> or <code>https</code>. The app keeps 200 sessions at most. For one more session, it removes the session with the oldest last report.</p>
+<p lang="en">The app cuts long texts, keeps 200 sessions at most and opens a <code>url</code> only with <code>http</code> or <code>https</code>.</p>
 <h3><span lang="de">Zustände</span><span lang="en">States</span></h3>
 <div class="tafel">
 <table>
@@ -202,8 +202,8 @@
 <p lang="de">Die Seitenleiste hat vier Bereiche: Wartet auf dich, Code-Owner-Reviews, Deine PRs und Schon freigegeben. Darunter stehen die Repos und eine Zeile je Agent. Ist Jira eingerichtet, folgt der Bereich „Jira“ (Abschnitt 07).</p>
 <p lang="en">The menu has the item “Open Dashboard”. The dashboard window has three columns: the sidebar, the list and the details.</p>
 <p lang="en">The sidebar has four areas: Waiting for you, Code owner reviews, Your PRs and Already approved. Below them are the repos and one row for each agent. If Jira is set up, the area “Jira” follows (section 07).</p>
-<p lang="de">Mit ⌘R aktualisierst du PRs und Issues. Enter oder ein Doppelklick öffnet den PR. Die App ruft GitHub alle 120 Sekunden ab.</p>
-<p lang="en">Press ⌘R to refresh PRs and issues. Enter or a double-click opens the PR. The app calls GitHub every 120 seconds.</p>
+<p lang="de">Mit ⌘R aktualisierst du PRs und Issues. Enter oder ein Doppelklick öffnet den PR oder das Issue. Die App ruft GitHub alle 120 Sekunden ab.</p>
+<p lang="en">Press ⌘R to refresh PRs and issues. Enter or a double-click opens the PR or the issue. The app calls GitHub every 120 seconds.</p>
 <p lang="de">Das GitHub-Token holt die App nur mit <code>gh auth token --hostname &lt;Host&gt;</code>. Dafür musst du je Host einmal <code>gh auth login --hostname &lt;Host&gt;</code> ausführen. Die App kann auch GitHub Enterprise und Jira Cloud anbinden.</p>
 <p lang="en">The app gets the GitHub token only with <code>gh auth token --hostname &lt;host&gt;</code>. For this, run <code>gh auth login --hostname &lt;host&gt;</code> once for each host. The app can also connect GitHub Enterprise and Jira Cloud.</p>
 <figure class="fensterbild">
@@ -211,10 +211,10 @@
 <figcaption><span lang="de">Das Dashboard mit echten Daten. Ausgewählt ist der Bereich „Deine PRs“. Das Bild ist vom 6. Dezember und zeigt noch keine Issues. Ein Klick öffnet es in voller Größe.</span><span lang="en">The dashboard with real data. The area “Your PRs” is selected. The picture is from 6 December and does not show issues yet. A click opens it at full size.</span></figcaption>
 </figure>
 <h3>Issues</h3>
-<p lang="de">Neben jedem Repo stehen in der Seitenleiste zwei Zahlen: die PRs und die offenen Issues. Klickst du ein Repo an, schaltest du über der Liste zwischen „PRs“ und „Issues“ um. Rechts zeigen die Details unter anderem Priority, Zugewiesene und den verknüpften PR.</p>
-<p lang="en">Next to each repo, the sidebar shows two numbers: the PRs and the open issues. If you click a repo, you switch between “PRs” and “Issues” above the list. On the right, the details show the priority, the assignees and the linked PR, among other things.</p>
-<p lang="de">Auf github.com gruppiert die App die Issues nach den Spalten im Board „Development“. Dieses Board ist fest im Code eingetragen. Die Spalten „Watching“ und „Ideas“ klappt die App zu. Auf anderen Hosts gruppiert die App nach dem Label. Das gilt auch, wenn dem Token das Recht <code>read:project</code> fehlt.</p>
-<p lang="en">On github.com, the app groups the issues by the columns in the board “Development”. The code contains the name of this board. The app collapses the columns “Watching” and “Ideas”. On other hosts, the app groups by label. It does the same if the token does not have the permission <code>read:project</code>.</p>
+<p lang="de">Neben jedem Repo stehen in der Seitenleiste zwei Zahlen: die PRs und die offenen Issues. Nach einem Klick auf ein Repo kannst du über der Liste zwischen „PRs“ und „Issues“ wechseln.</p>
+<p lang="en">Next to each repo, the sidebar shows two numbers: the PRs and the open issues. After you click a repo, you can switch between “PRs” and “Issues” above the list.</p>
+<p lang="de">Die App kennt ein festes Board: das Board „Development“ des Autors auf github.com. Kann sie dieses Board lesen, gruppiert sie die Issues auf github.com nach seinen Spalten und klappt „Watching“ und „Ideas“ zu. Sonst gruppiert sie nach dem Label, zum Beispiel auf anderen Hosts oder ohne das Recht <code>read:project</code>.</p>
+<p lang="en">The app knows one fixed board: the board “Development” of the author on github.com. If the app can read this board, it groups the issues on github.com by its columns and collapses “Watching” and “Ideas”. If not, it groups by label, for example on other hosts or without the permission <code>read:project</code>.</p>
 </section>
 
 <section id="fenster">
@@ -262,8 +262,8 @@
 
 <section id="einstellungen">
 <div class="kopfzeile"><span class="nr">07</span><h2><span lang="de">Einstellungen</span><span lang="en">Settings</span></h2></div>
-<p lang="de">Das Menü der App hat den Eintrag „Einstellungen …“. Das Fenster hat fünf Reiter: Allgemein, Status, Agenten, Repos und Jira. Die Sprache stellst du dort nicht ein. Die App folgt der Sprachliste von macOS. Enthält die Liste weder Deutsch noch Englisch, ist die Oberfläche englisch.</p>
-<p lang="en">The menu of the app has the item “Settings…”. The window has five tabs: General, Status, Agents, Repos and Jira. You do not set the language there. The app follows the language list of macOS. If the list has no German and no English, the interface is English.</p>
+<p lang="de">Das Menü der App hat den Eintrag „Einstellungen …“. Das Fenster hat fünf Reiter: Allgemein, Status, Agenten, Repos und Jira. Die App folgt der Sprachliste von macOS. Enthält die Liste weder Deutsch noch Englisch, ist die Oberfläche englisch.</p>
+<p lang="en">The menu of the app has the item “Settings…”. The window has five tabs: General, Status, Agents, Repos and Jira. The app follows the language list of macOS. If the list has no German and no English, the interface is English.</p>
 <h3><span lang="de">Allgemein</span><span lang="en">General</span></h3>
 <p lang="de">Im Reiter „Allgemein“ stellst du die GitHub-Hosts ein. Am Anfang enthält die Liste github.com. Mit „Hinzufügen“ trägst du weitere Hosts ein, zum Beispiel GitHub Enterprise. „Entfernen“ löscht einen Host aus der Liste.</p>
 <p lang="en">In the tab “General”, you set the GitHub hosts. At first, the list has github.com. With “Add”, you add more hosts, for example GitHub Enterprise. “Remove” removes a host from the list.</p>
@@ -333,9 +333,11 @@
 <h3>Jira</h3>
 <p lang="de">Einen Jira-Cloud-Server trägst du im Reiter „Jira“ ein: Domain, E-Mail und API-Token. Der Link „API-Token erstellen“ öffnet die Seite für API-Tokens bei Atlassian.</p>
 <p lang="en">You enter a Jira Cloud server in the tab “Jira”: domain, email and API token. The link “Create API Token” opens the page for API tokens at Atlassian.</p>
-<p lang="de">Die App speichert das API-Token im Schlüsselbund von macOS. Scheitert das, bleibt es in den Einstellungen der App. Sie holt die offenen Tickets, die dir zugewiesen sind. Dafür nutzt sie die JQL-Abfrage <code>assignee=currentUser() AND statusCategory!=Done ORDER BY updated DESC</code> und holt je Server höchstens 100 Tickets. Gibt es mehr, meldet die Seitenleiste, dass die Liste unvollständig ist.</p>
+<p lang="de">Die App speichert das API-Token im Schlüsselbund von macOS. Scheitert das, bleibt es in den Einstellungen der App.</p>
+<p lang="de">Die App holt die offenen Tickets, die dir zugewiesen sind. Dafür nutzt sie die JQL-Abfrage <code>assignee=currentUser() AND statusCategory!=Done ORDER BY updated DESC</code> und holt je Server höchstens 100 Tickets.</p>
 <p lang="de">Ist Jira eingerichtet, hat die Seitenleiste des Dashboards den Bereich „Jira“ mit einer Zeile je Projekt. Klickst du ein Projekt an, zeigt die Liste in der Mitte die Tickets, gruppiert nach Sprint. Tickets ohne Sprint stehen unter „Kein Sprint“.</p>
-<p lang="en">The app saves the API token in the macOS keychain. If this fails, the token stays in the settings of the app. The app gets the open tickets that are assigned to you. For this, it uses the JQL query <code>assignee=currentUser() AND statusCategory!=Done ORDER BY updated DESC</code> and gets 100 tickets at most from each server. If there are more, the sidebar says that the list is incomplete.</p>
+<p lang="en">The app saves the API token in the macOS keychain. If this fails, the token stays in the settings of the app.</p>
+<p lang="en">The app gets the open tickets that are assigned to you. For this, it uses the JQL query <code>assignee=currentUser() AND statusCategory!=Done ORDER BY updated DESC</code> and gets 100 tickets at most from each server.</p>
 <p lang="en">If Jira is set up, the sidebar of the dashboard has the area “Jira” with one row for each project. If you click a project, the list in the middle shows its tickets, grouped by sprint. Tickets without a sprint are under “No sprint”.</p>
 <figure class="fensterbild" style="max-width:652px">
 <a href="bilder/einstellungen-jira.webp"><img src="bilder/einstellungen-jira.webp" width="652" height="632" loading="lazy" alt="Einstellungsfenster, Reiter „Jira“. Unter „Jira Cloud Server“ steht „Kein Server konfiguriert.“ Unter „Server hinzufügen“ stehen drei leere Felder für Domain, E-Mail und API-Token, der graue Knopf „Hinzufügen“ und der Link „API-Token erstellen“." data-alt-de="Einstellungsfenster, Reiter „Jira“. Unter „Jira Cloud Server“ steht „Kein Server konfiguriert.“ Unter „Server hinzufügen“ stehen drei leere Felder für Domain, E-Mail und API-Token, der graue Knopf „Hinzufügen“ und der Link „API-Token erstellen“." data-alt-en="Settings window, tab “Jira”. Under “Jira Cloud Server”, it says “Kein Server konfiguriert.” Under “Server hinzufügen” are three empty fields for domain, email and API token, the gray button “Hinzufügen” and the link “API-Token erstellen”."></a>
