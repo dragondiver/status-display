@@ -1,6 +1,5 @@
 <!--
-  Gemeinsame Regeln für alle sechs Repos (ki-telefon, heim-agent, mise-en-place,
-  rundfunk, sprachkurs, status-display). NICHT HIER BEARBEITEN, wenn du diese Datei in einem
+  Gemeinsame Regeln für Florians Repos. NICHT HIER BEARBEITEN, wenn du diese Datei in einem
   Repo unter .claude/rules/ liest: Die Quelle liegt auf Florians Mac unter
   ~/Development/claude-konventionen/konventionen.md und wird per sync.sh in
   alle Repos verteilt. Änderungen hier würden beim nächsten Sync überschrieben.
@@ -8,8 +7,7 @@
 
 # Konventionen für Florians Repos
 
-Diese Regeln gelten in allen sechs Repos: `ki-telefon`, `heim-agent`,
-`mise-en-place`, `rundfunk`, `sprachkurs`, `status-display` (Owner `dragondiver`). Die
+Diese Regeln gelten in jedem Repo, das diese Datei enthält (Owner `dragondiver`). Die
 `CLAUDE.md` bzw. `AGENTS.md` des jeweiligen Repos geht bei Widerspruch vor.
 
 ## Die wichtigste Regel: erst am Code prüfen
@@ -30,7 +28,7 @@ Schreibe ihn als Kommentar ins Issue.
 
 ## Board „Development" (GitHub Project #3)
 
-Alle offenen Issues der sechs Repos laufen in **einem** Board:
+Alle offenen Issues der eigenen Repos laufen in **einem** Board:
 <https://github.com/users/dragondiver/projects/3>. Die Repos bleiben
 getrennt, kein Monorepo, keine zweite Übersicht daneben.
 
@@ -38,7 +36,7 @@ getrennt, kein Monorepo, keine zweite Übersicht daneben.
 `In Progress` → `Review` → `Done`
 
 - **Inbox** — alles Neue. Legst du ein Issue an, gehört es in `Inbox`,
-  nicht in `Ideas` oder `Backlog`. Florian sortiert.
+  nicht in `Ideas` oder `Backlog`. Der Orchestrator sortiert.
 - **Watching** — wartet auf Erkenntnis, nicht auf Arbeit. Den Auslöser,
   wann die Karte wieder herauskommt, ins Issue schreiben.
 - **Ready** — klar genug zum Anfangen. Eine offene Entscheidung heißt
@@ -51,13 +49,13 @@ getrennt, kein Monorepo, keine zweite Übersicht daneben.
 | Wert | Bedeutung |
 |---|---|
 | `Autonomous` | in einer Session abschließbar, verifizierbar, keine offene Entscheidung |
-| `Supervised` | Weggabelung oder Wirkung nach außen (Dienst-Neustart, Deploy, Produktentscheidung) — nur mit Florian im Gespräch |
+| `Supervised` | Weggabelung, die Florian entscheiden muss, oder ein Eingriff, der sich schwer zurücknehmen lässt (bewegte Hardware, Netzumbau, Löschen von Produktionsdaten) |
 | `Human-only` | Handgriffe an Geräten, Browser-Flows in Florians Konten, Abwägungen, die Implementieren nicht beantworten darf |
 
 Harte Regeln:
 
-- **Autonomy und Priority nie im Alleingang setzen.** Wert mit Begründung
-  vorschlagen, dann warten.
+- **Autonomy, Priority und Status setzt der Orchestrator selbst**, mit Begründung
+  im Issue, im Zweifel `Autonomous`. Agenten und Cloud-Sessions schlagen nur vor.
 - **Nur `Ready` + `Autonomous` wird ohne Florian umgesetzt.** Ist eine Karte
   `Supervised` oder `Human-only`, oder fehlt das Feld: nicht umsetzen, sondern
   die offene Frage berichten.
@@ -75,7 +73,8 @@ Kommentar vermerken. **Issues schließen nur nach Rückfrage.**
 
 **Fragen an Florian:** Issue-Kommentar mit der Überschrift „Frage an
 Florian" und dem Label `question`. Im Chat pro Punkt eine kurze Nachricht
-(Info, Vorschlag, Entscheidungsfrage), keine Sammelnachrichten. Nach der
+(Info, Vorschlag, Entscheidungsfrage). Beim Einsortieren dürfen bis zu vier Karten
+in einen Dialog. Nach der
 Antwort Label entfernen, Entscheidung als Kommentar festhalten.
 
 **Sub-Issues** bündeln nach „würde ich in einem PR erledigen", nicht nach
@@ -86,6 +85,9 @@ Themenähnlichkeit. Anlegen mit `-F` (typisiert), sonst 422:
 
 - **Commit-Messages, PR-Titel und -Beschreibungen, Issue-Kommentare auf
   Deutsch.** Fachbegriffe bleiben englisch.
+- **Neuer Code, Kommentare und Doku auf Englisch.** Bestehende deutsche Texte beim
+  Anfassen umstellen, wenn der Auftrag das vorsieht. Keine eigenen Übersetzungs-PRs. Prompts
+  und Texte, die die Familie hört oder liest, bleiben Deutsch.
 - **Closing-Keywords englisch:** `Closes #12`, `Fixes #12`. `Schließt #12`
   schließt nichts.
 - Ein Branch von `origin/main`, ein PR, als **Draft**. Nicht mergen, kein
@@ -167,7 +169,7 @@ streichen und begründen.
 ## Was Agenten nie tun
 
 - Deployen: kein `deploy/push.sh`, kein `ssh` auf `telefon-ki.local` oder
-  `raspi-agent.local`, kein `systemctl`. Deploys sind `Supervised`.
+  `raspi-agent.local`, kein `systemctl`. Deploys macht der Orchestrator.
 - Secrets lesen oder ausgeben; `.env`-Dateien (außer `.env.example`) bleiben
   zu, Sperren werden nicht umgangen.
 - Außerhalb des Auftrags fixen. Nebenbefunde gehören in den Bericht.
@@ -181,3 +183,14 @@ keine Board-Arbeit versuchen und nicht nach Umwegen suchen. Schnittstellen zu
 Nachbar-Repos als offene Frage im PR festhalten statt raten. Entscheidungen
 und Board-Vorschläge (Spalte, Priority, Autonomy) in den PR-Text oder Bericht
 schreiben, damit der Orchestrator sie überträgt.
+
+Bekommst du dort einen Umsetzungsauftrag vom Orchestrator:
+
+- Der Auftrag nennt Issue, Entscheidung, Prüfkriterium und Autonomy. Fehlt eines
+  davon, nichts umsetzen, sondern melden, was fehlt.
+- Bei einer Weggabelung, die der Auftrag nicht klärt (Schnittstelle, Schema, zwei
+  vertretbare Verhalten): committen, pushen, Frage in den Draft-PR, aufhören.
+  Kleinere Lücken selbst entscheiden und im PR unter „Rulings“ begründen.
+- Vor „fertig“ die volle Prüfung laufen lassen. Was in der Cloud nicht geht
+  (Geräte, echte Dienste, macOS), steht im PR unter „nicht gemessen“.
+- Funde außerhalb des Auftrags in den PR-Text, nicht mitreparieren.
